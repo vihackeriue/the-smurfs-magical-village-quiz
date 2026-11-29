@@ -1,0 +1,2553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Smurfs – Magical Village Quiz Adventure</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Fredoka & Nunito for playful cartoon typography -->
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+  <!-- SheetJS for Excel (.xlsx) & CSV parsing -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <!-- Canvas Confetti for celebrations -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <style>
+    :root {
+      --font-display: 'Fredoka', cursive, sans-serif;
+      --font-body: 'Nunito', sans-serif;
+    }
+
+    body {
+      font-family: var(--font-body);
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background-color: #7dd3fc;
+      user-select: none;
+    }
+
+    h1, h2, h3, .font-cartoon {
+      font-family: var(--font-display);
+      letter-spacing: 0.02em;
+    }
+
+    /* Cartoon text stroke & shadow */
+    .cartoon-title {
+      text-shadow: 
+        0 4px 0 #1e3a8a,
+        -2px -2px 0 #1e3a8a,
+        2px -2px 0 #1e3a8a,
+        -2px 2px 0 #1e3a8a,
+        2px 2px 0 #1e3a8a,
+        0 8px 16px rgba(0,0,0,0.35);
+    }
+
+    .cartoon-subtitle {
+      text-shadow:
+        0 3px 0 #78350f,
+        -1.5px -1.5px 0 #78350f,
+        1.5px -1.5px 0 #78350f,
+        -1.5px 1.5px 0 #78350f,
+        1.5px 1.5px 0 #78350f;
+    }
+
+    /* 3D Juicy Cartoon Buttons */
+    .btn-cartoon {
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease, filter 0.15s ease;
+      position: relative;
+      top: 0;
+    }
+    .btn-cartoon:hover:not(:disabled) {
+      transform: translateY(-3px) scale(1.02);
+      filter: brightness(1.06);
+    }
+    .btn-cartoon:active:not(:disabled) {
+      transform: translateY(4px) scale(0.98);
+    }
+    .btn-cartoon:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    /* Environmental & Character Keyframe Animations */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+    @keyframes cloudDrift {
+      0% { transform: translateX(-15vw); }
+      100% { transform: translateX(115vw); }
+    }
+    @keyframes butterflyFly {
+      0%, 100% { transform: translate(0, 0) rotate(5deg) scaleX(1); }
+      25% { transform: translate(35px, -25px) rotate(-10deg) scaleX(0.8); }
+      50% { transform: translate(70px, 5px) rotate(12deg) scaleX(1); }
+      75% { transform: translate(30px, 20px) rotate(-5deg) scaleX(0.85); }
+    }
+    @keyframes idleBounce {
+      0%, 100% { transform: translateY(0) scaleY(1); }
+      50% { transform: translateY(-6px) scaleY(1.03); }
+    }
+    @keyframes idleWave {
+      0%, 100% { transform: rotate(-2deg) translateY(0); }
+      50% { transform: rotate(3deg) translateY(-5px); }
+    }
+    @keyframes clumsyStumble {
+      0%, 70%, 100% { transform: rotate(0deg) translateY(0); }
+      78% { transform: rotate(-16deg) translateY(4px); }
+      86% { transform: rotate(10deg) translateY(-3px); }
+      94% { transform: rotate(-4deg) translateY(0); }
+    }
+    @keyframes celebrateJump {
+      0%, 100% { transform: translateY(0) scale(1); }
+      40% { transform: translateY(-22px) scale(1.08) rotate(-4deg); }
+      70% { transform: translateY(-10px) scale(1.04) rotate(4deg); }
+    }
+    @keyframes villainShake {
+      0%, 100% { transform: translateX(0) rotate(0deg); }
+      20% { transform: translateX(-8px) rotate(-4deg); }
+      40% { transform: translateX(8px) rotate(4deg); }
+      60% { transform: translateX(-6px) rotate(-3deg); }
+      80% { transform: translateX(6px) rotate(3deg); }
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.75); }
+      50% { box-shadow: 0 0 25px 10px rgba(250, 204, 21, 0.45); }
+    }
+    @keyframes particleRise {
+      0% { transform: translateY(0) scale(0.8); opacity: 0; }
+      30% { opacity: 0.9; }
+      100% { transform: translateY(-90px) scale(1.3); opacity: 0; }
+    }
+    @keyframes bulbBlink {
+      0%, 100% { opacity: 1; transform: scale(1.1); }
+      50% { opacity: 0.45; transform: scale(0.9); }
+    }
+    @keyframes wheelSpinGlow {
+      0%, 100% { filter: brightness(1) saturate(1); }
+      50% { filter: brightness(1.14) saturate(1.18); }
+    }
+    @keyframes wheelSpinTilt {
+      0%, 100% { scale: 1; }
+      25% { scale: 0.985 1.015; }
+      50% { scale: 1.015 0.985; }
+      75% { scale: 0.99 1.01; }
+    }
+    .wheel-spin-active {
+      animation: wheelSpinGlow 0.42s ease-in-out infinite;
+      transform-origin: center;
+    }
+    .photo-character {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: center;
+      filter: drop-shadow(0 8px 10px rgba(15, 23, 42, 0.28));
+    }
+    .question-map {
+      position: relative;
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      overflow: hidden;
+      aspect-ratio: 1568 / 768;
+      border: 5px solid #713f12;
+      border-radius: 24px;
+      background: #86efac;
+      box-shadow: 0 18px 35px rgba(15, 23, 42, 0.38);
+    }
+    .question-map-art {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .map-backdrop-blur {
+      filter: blur(7px);
+      transform: scale(1.05);
+    }
+    .map-stop {
+      position: absolute;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: clamp(30px, 4.5vw, 56px);
+      aspect-ratio: 1;
+      transform: translate(-50%, -50%);
+      transition: transform 180ms ease, filter 180ms ease;
+    }
+    .map-stop:not(:disabled):hover {
+      z-index: 5;
+      transform: translate(-50%, -55%) scale(1.12);
+      filter: brightness(1.08);
+    }
+    .map-stop:disabled {
+      filter: grayscale(0.75);
+      opacity: 0.72;
+    }
+    .map-stop-avatar {
+      width: 100%;
+      height: 100%;
+      display: block;
+      border: 3px solid #fff;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 25%, #fff, #dbeafe 70%);
+      box-shadow: 0 0 0 2px #1e3a8a, 0 3px 8px rgba(15, 23, 42, 0.5);
+      object-fit: cover;
+      object-position: center 28%;
+    }
+    .map-stop-number {
+      position: absolute;
+      left: 50%;
+      bottom: -12px;
+      width: 27px;
+      height: 27px;
+      display: grid;
+      place-items: center;
+      transform: translateX(-50%);
+      border: 2px solid #fff;
+      border-radius: 50%;
+      background: #1d4ed8;
+      color: #fff;
+      font: 700 15px var(--font-display);
+      text-shadow: 0 1px 2px #172554;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.5);
+    }
+    .map-stop-done .map-stop-number { background: #16a34a; }
+    .map-character-bob { animation: mapCharacterBob var(--map-duration) ease-in-out infinite var(--map-delay); }
+    .map-character-sway { animation: mapCharacterSway var(--map-duration) ease-in-out infinite var(--map-delay); }
+    .map-character-hop { animation: mapCharacterHop var(--map-duration) ease-in-out infinite var(--map-delay); }
+    @keyframes mapCharacterBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+    @keyframes mapCharacterSway { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+    @keyframes mapCharacterHop { 0%, 82%, 100% { transform: translateY(0) rotate(0); } 90% { transform: translateY(-10px) rotate(-5deg); } }
+    @media (max-width: 640px) {
+      .question-map { border-width: 3px; border-radius: 14px; }
+      .map-stop { width: clamp(22px, 6.5%, 34px); }
+      .map-stop-avatar { border-width: 2px; }
+      .map-stop-number { width: 18px; height: 18px; bottom: -7px; font-size: 11px; }
+    }
+
+    .anim-disabled * {
+      animation: none !important;
+      transition: none !important;
+    }
+
+    .animate-float { animation: floatSlow 4s ease-in-out infinite; }
+    .animate-idle-bounce { animation: idleBounce 2.2s ease-in-out infinite; }
+    .animate-idle-wave { animation: idleWave 2.6s ease-in-out infinite; }
+    .animate-stumble { animation: clumsyStumble 4s ease-in-out infinite; }
+    .animate-celebrate { animation: celebrateJump 0.9s ease-in-out infinite; }
+    .animate-villain { animation: villainShake 0.7s ease-in-out infinite; }
+    .animate-pulse-glow { animation: pulseGlow 2s infinite; }
+
+    /* Custom Scrollbar for Settings */
+    ::-webkit-scrollbar { width: 10px; height: 10px; }
+    ::-webkit-scrollbar-track { background: #e0f2fe; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb { background: #38bdf8; border-radius: 999px; border: 2px solid #e0f2fe; }
+    ::-webkit-scrollbar-thumb:hover { background: #0284c7; }
+  </style>
+</head>
+<body class="min-h-screen text-slate-800">
+  <div id="app" class="relative min-h-screen w-full overflow-hidden flex flex-col"></div>
+
+  <script>
+    /**
+     * ============================================================================
+     * 1. SOUND ENGINE (Web Audio API - Zero External URLs, Autoplay Safe)
+     * ============================================================================
+     */
+    class SoundController {
+      constructor() {
+        this.ctx = null;
+        this.sfxEnabled = true;
+        this.bgmEnabled = true;
+        this.volume = 0.5;
+        this.bgmInterval = null;
+        this.bgmMode = null; // 'menu' | 'victory' | null
+        this.bgmNoteIndex = 0;
+        this.bgmDucked = false;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            this.ctx = new AudioCtx();
+          }
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+      }
+
+      setSettings({ sfxEnabled, bgmEnabled, volume }) {
+        if (typeof sfxEnabled === 'boolean') this.sfxEnabled = sfxEnabled;
+        if (typeof bgmEnabled === 'boolean') {
+          this.bgmEnabled = bgmEnabled;
+          if (!this.bgmEnabled) this.stopBGM();
+          else if (this.bgmMode) this.startBGM(this.bgmMode);
+        }
+        if (typeof volume === 'number') this.volume = Math.max(0, Math.min(1, volume));
+      }
+
+      playTone(freq, type = 'sine', duration = 0.15, delay = 0, volScale = 1) {
+        if (!this.sfxEnabled || this.volume <= 0) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+
+        const peak = Math.max(0.001, this.volume * 0.25 * volScale);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(peak, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      playClick() {
+        this.playTone(580, 'triangle', 0.08, 0, 0.8);
+        this.playTone(860, 'sine', 0.09, 0.04, 0.7);
+      }
+
+      playSelectChar() {
+        const notes = [523.25, 659.25, 783.99, 1046.50];
+        notes.forEach((f, i) => this.playTone(f, 'triangle', 0.14, i * 0.055, 0.9));
+      }
+
+      playTick() {
+        this.playTone(920, 'triangle', 0.045, 0, 0.65);
+      }
+
+      playWheelStop() {
+        const notes = [523.25, 659.25, 783.99, 1046.50];
+        notes.forEach((f, i) => this.playTone(f, 'sine', 0.25, i * 0.07, 1.1));
+      }
+
+      playCorrect() {
+        const fanfare = [523.25, 659.25, 783.99, 1046.50, 1318.51];
+        fanfare.forEach((f, i) => this.playTone(f, 'triangle', 0.22, i * 0.08, 1.1));
+      }
+
+      playIncorrect() {
+        this.playTone(310, 'sawtooth', 0.22, 0, 0.75);
+        this.playTone(233, 'sawtooth', 0.35, 0.18, 0.85);
+      }
+
+      playGargamel() {
+        const laugh = [290, 220, 275, 200, 260, 180];
+        laugh.forEach((f, i) => this.playTone(f, 'sawtooth', 0.16, i * 0.11, 0.8));
+      }
+
+      playScoreUp() {
+        [660, 880, 1100].forEach((f, i) => this.playTone(f, 'sine', 0.16, i * 0.06, 0.9));
+      }
+
+      playScoreDown() {
+        [440, 349, 261].forEach((f, i) => this.playTone(f, 'triangle', 0.18, i * 0.08, 0.9));
+      }
+
+      playRewardAnnouncement() {
+        const chord = [523.25, 659.25, 783.99, 1046.50, 783.99, 1046.50];
+        chord.forEach((f, i) => this.playTone(f, 'triangle', 0.2, i * 0.09, 1.0));
+      }
+
+      startBGM(mode = 'menu') {
+        this.bgmMode = mode;
+        this.stopBGM(false);
+        if (!this.bgmEnabled) return;
+        this.init();
+
+        // Cheerful Smurf-inspired bouncy melody
+        const menuMelody = [
+          523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880.00, 698.46,
+          523.25, 659.25, 783.99, 1046.50, 987.77, 783.99, 659.25, 587.33
+        ];
+        const victoryMelody = [
+          523.25, 523.25, 659.25, 783.99, 1046.50, 783.99, 1046.50, 1318.51,
+          1174.66, 1046.50, 987.77, 1046.50, 783.99, 659.25, 523.25, 0
+        ];
+
+        const notes = mode === 'victory' ? victoryMelody : menuMelody;
+        const tempoMs = mode === 'victory' ? 230 : 290;
+        this.bgmNoteIndex = 0;
+
+        this.bgmInterval = setInterval(() => {
+          if (!this.bgmEnabled || !this.ctx || this.ctx.state !== 'running') return;
+          const freq = notes[this.bgmNoteIndex % notes.length];
+          this.bgmNoteIndex++;
+          if (freq > 0) {
+            const duckFactor = this.bgmDucked ? 0.12 : 0.28;
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now);
+            const peak = Math.max(0.001, this.volume * duckFactor);
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.exponentialRampToValueAtTime(peak, now + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.24);
+          }
+        }, tempoMs);
+      }
+
+      stopBGM(clearMode = true) {
+        if (this.bgmInterval) {
+          clearInterval(this.bgmInterval);
+          this.bgmInterval = null;
+        }
+        if (clearMode) this.bgmMode = null;
+      }
+
+      duckBGM(ducked) {
+        this.bgmDucked = ducked;
+      }
+    }
+
+    const sound = new SoundController();
+
+    /**
+     * ============================================================================
+     * 2. CHARACTERS, DEFAULT QUESTIONS & PERSISTENT STATE
+     * ============================================================================
+     */
+    const SMURF_CHARACTERS = [
+      { id: 'papa', name: 'Papa Smurf', role: 'Village Leader', prop: 'Red Hat & White Beard', x: 14, y: 58, anim: 'animate-idle-wave', badgeColor: '#dc2626' },
+      { id: 'smurfette', name: 'Smurfette', role: 'Flower Gardener', prop: 'Golden Hair & Flowers', x: 31, y: 66, anim: 'animate-idle-bounce', badgeColor: '#eab308' },
+      { id: 'brainy', name: 'Brainy Smurf', role: 'Village Scholar', prop: 'Glasses & Spellbook', x: 46, y: 52, anim: 'animate-idle-wave', badgeColor: '#2563eb' },
+      { id: 'hefty', name: 'Hefty Smurf', role: 'Strongest Smurf', prop: 'Heart Tattoo & Dumbbell', x: 63, y: 63, anim: 'animate-idle-bounce', badgeColor: '#ef4444' },
+      { id: 'clumsy', name: 'Clumsy Smurf', role: 'Silly Explorer', prop: 'Oversized Hat & Butterfly', x: 24, y: 81, anim: 'animate-stumble', badgeColor: '#16a34a' },
+      { id: 'jokey', name: 'Jokey Smurf', role: 'Prank Master', prop: 'Yellow Surprise Gift Box', x: 44, y: 82, anim: 'animate-idle-bounce', badgeColor: '#f59e0b' },
+      { id: 'handy', name: 'Handy Smurf', role: 'Master Builder', prop: 'Overalls, Pencil & Hammer', x: 68, y: 80, anim: 'animate-idle-wave', badgeColor: '#0284c7' },
+      { id: 'chef', name: 'Chef Smurf', role: 'Master Baker', prop: 'Tall Chef Hat & Whisk', x: 84, y: 67, anim: 'animate-idle-bounce', badgeColor: '#9333ea' }
+    ];
+    const MAP_CHARACTERS = [
+      { name: 'Hefty Smurf', image: './assets/smurf-hefty.jpg' },
+      { name: 'Vanity Smurf', image: './assets/smurf-vanity.jpg' },
+      { name: 'Brainy Smurf', image: './assets/smurf-brainy.jpg' },
+      { name: 'Papa Smurf', image: './assets/smurf-papa.jpg' },
+      { name: 'Smurfette', image: './assets/smurfette-garden.jpg' }
+    ];
+    const MAX_QUESTIONS = 12;
+    const MAP_STOPS = [
+      { x: 10.2, y: 89.8 }, { x: 20.4, y: 40.1 }, { x: 23.1, y: 63.3 },
+      { x: 34.0, y: 62.2 }, { x: 44.3, y: 50.7 }, { x: 51.7, y: 51.0 },
+      { x: 56.5, y: 78.1 }, { x: 67.2, y: 77.9 }, { x: 67.0, y: 56.8 },
+      { x: 70.8, y: 40.5 }, { x: 85.7, y: 54.8 }, { x: 85.9, y: 35.8 }
+    ];
+    const DEFAULT_QUESTIONS = [
+      {
+        id: 'q1',
+        question: 'Which planet in our solar system is known as the Red Planet?',
+        answerA: 'Venus',
+        answerB: 'Mars',
+        answerC: 'Jupiter',
+        answerD: 'Saturn',
+        correctAnswer: 'B',
+        character: 'papa'
+      },
+      {
+        id: 'q2',
+        question: 'What do bees collect from flowers to make sweet honey?',
+        answerA: 'Nectar',
+        answerB: 'Dewdrops',
+        answerC: 'Acorn dust',
+        answerD: 'Tree sap',
+        correctAnswer: 'A',
+        character: 'smurfette'
+      },
+      {
+        id: 'q3',
+        question: 'How many continents are there on Earth?',
+        answerA: '5',
+        answerB: '6',
+        answerC: '7',
+        answerD: '8',
+        correctAnswer: 'C',
+        character: 'brainy'
+      },
+      {
+        id: 'q4',
+        question: 'Which animal is the largest mammal living in the ocean?',
+        answerA: 'Great White Shark',
+        answerB: 'Blue Whale',
+        answerC: 'Giant Octopus',
+        answerD: 'Dolphin',
+        correctAnswer: 'B',
+        character: 'hefty'
+      },
+      {
+        id: 'q5',
+        question: 'What gas do green plants absorb from the air to make food?',
+        answerA: 'Oxygen',
+        answerB: 'Nitrogen',
+        answerC: 'Helium',
+        answerD: 'Carbon Dioxide',
+        correctAnswer: 'D',
+        character: 'clumsy'
+      },
+      {
+        id: 'q6',
+        question: 'Which geometric shape has 3 sides and 3 corners?',
+        answerA: 'Square',
+        answerB: 'Triangle',
+        answerC: 'Pentagon',
+        answerD: 'Hexagon',
+        correctAnswer: 'B',
+        character: 'jokey'
+      },
+      {
+        id: 'q7',
+        question: 'At what temperature in Celsius does pure water freeze into ice?',
+        answerA: '0°C',
+        answerB: '10°C',
+        answerC: '50°C',
+        answerD: '100°C',
+        correctAnswer: 'A',
+        character: 'handy'
+      },
+      {
+        id: 'q8',
+        question: 'Which vitamin is famously abundant in fresh oranges and lemons?',
+        answerA: 'Vitamin A',
+        answerB: 'Vitamin B12',
+        answerC: 'Vitamin C',
+        answerD: 'Vitamin D',
+        correctAnswer: 'C',
+        character: 'chef'
+      }
+    ];
+
+    const DEFAULT_WHEEL_VALUES = {
+      add1: 1, add2: 2, add3: 3, multiply: 2,
+      subtract1: 1, subtract2: 2, subtract3: 3, divide: 2
+    };
+
+    function getRandomUnusedMapPoint(questions) {
+      const usedPoints = new Set(questions
+        .map(question => question.mapPoint)
+        .filter(point => Number.isInteger(point) && point >= 0 && point < MAP_STOPS.length));
+      const availablePoints = MAP_STOPS.map((_, index) => index).filter(index => !usedPoints.has(index));
+      if (availablePoints.length === 0) return null;
+      return availablePoints[Math.floor(Math.random() * availablePoints.length)];
+    }
+
+    function ensureQuestionMapPoints(questions) {
+      const assignedPoints = new Set();
+      return questions.map(question => {
+        let mapPoint = question.mapPoint;
+        if (!Number.isInteger(mapPoint) || mapPoint < 0 || mapPoint >= MAP_STOPS.length || assignedPoints.has(mapPoint)) {
+          const availablePoints = MAP_STOPS.map((_, index) => index).filter(index => !assignedPoints.has(index));
+          mapPoint = availablePoints.length > 0
+            ? availablePoints[Math.floor(Math.random() * availablePoints.length)]
+            : null;
+        }
+        if (mapPoint !== null) assignedPoints.add(mapPoint);
+        return { ...question, mapPoint };
+      });
+    }
+
+    function syncQuestionCountToBank(previousQuestionCount) {
+      if (state.config.totalQuestions === previousQuestionCount) {
+        state.config.totalQuestions = Math.max(1, Math.min(MAX_QUESTIONS, state.questions.length));
+      }
+    }
+
+    const STORAGE_KEY = 'smurfs_village_quiz_v1';
+
+    function loadSavedData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const questions = Array.isArray(parsed.questions) && parsed.questions.length > 0
+            ? parsed.questions
+            : [...DEFAULT_QUESTIONS];
+          const savedTotalQuestions = Number(parsed.config?.totalQuestions);
+          const useQuestionBankCount = !Number.isFinite(savedTotalQuestions) ||
+            savedTotalQuestions < 1 ||
+            (savedTotalQuestions === 8 && questions.length > 8);
+          const savedWheelValues = parsed.config?.wheelValues || {};
+          return {
+            questions,
+            config: {
+              totalQuestions: Math.min(MAX_QUESTIONS, Math.max(1,
+                useQuestionBankCount ? questions.length : savedTotalQuestions)),
+              initialScore: typeof parsed.config?.initialScore === 'number' ? parsed.config.initialScore : 5,
+              maxAttempts: parsed.config?.maxAttempts || 3,
+              wheelValues: Object.keys(DEFAULT_WHEEL_VALUES).reduce((values, key) => {
+                const savedValue = savedWheelValues[key];
+                values[key] = Number.isFinite(savedValue) && savedValue >= 1
+                  ? Math.min(100, Math.floor(savedValue))
+                  : DEFAULT_WHEEL_VALUES[key];
+                return values;
+              }, {}),
+              team1Name: parsed.config?.team1Name || 'TEAM 1',
+              team2Name: parsed.config?.team2Name || 'TEAM 2',
+              sfxEnabled: parsed.config?.sfxEnabled !== false,
+              bgmEnabled: parsed.config?.bgmEnabled !== false,
+              animationsEnabled: parsed.config?.animationsEnabled !== false,
+            }
+          };
+        }
+      } catch (e) {
+        console.warn('Storage read error:', e);
+      }
+      return {
+        questions: [...DEFAULT_QUESTIONS],
+        config: {
+          totalQuestions: 8,
+          initialScore: 5,
+          maxAttempts: 3,
+          wheelValues: { ...DEFAULT_WHEEL_VALUES },
+          team1Name: 'TEAM 1',
+          team2Name: 'TEAM 2',
+          sfxEnabled: true,
+          bgmEnabled: true,
+          animationsEnabled: true
+        }
+      };
+    }
+
+    const saved = loadSavedData();
+    saved.questions = ensureQuestionMapPoints(saved.questions);
+
+    const state = {
+      screen: 'MAIN_MENU', // MAIN_MENU | TEAM_ROULETTE | VILLAGE_SELECTION | QUESTION | REWARD_WHEEL | FAILED_QUESTION | GAME_OVER | SETTINGS
+      config: saved.config,
+      questions: saved.questions,
+      gameQuestions: [], // Active questions for current match
+      team1Score: saved.config.initialScore,
+      team2Score: saved.config.initialScore,
+      scoreDelta: { team1: null, team2: null },
+      startingTeam: 1, // 1 or 2
+      questionIndex: 0, // 0 to totalQuestions - 1
+      answeringTeam: 1, // Active team answering right now
+      selectedQuestionId: null,
+      completedQuestionIds: [],
+      wrongAttemptsForCurrent: 0,
+      disabledOptions: [], // Options already guessed wrong on this question
+      // Roulette states
+      teamWheelRotation: 0,
+      teamWheelStartRotation: 0,
+      teamWheelSpinning: false,
+      teamWheelResult: null,
+      rewardWheelRotation: 0,
+      rewardWheelStartRotation: 0,
+      rewardWheelSpinning: false,
+      rewardWheelResult: null,
+      rewardWheelMode: 'reward',
+      // Settings states
+      settingsTab: 'questions', // questions | import | config
+      editingQuestionId: null,
+      questionSearch: '',
+      importPreview: null,
+      // Custom Modal (No alert/confirm!)
+      modal: null // { title, message, type: 'confirm'|'info', onConfirm }
+    };
+
+    sound.setSettings({
+      sfxEnabled: state.config.sfxEnabled,
+      bgmEnabled: state.config.bgmEnabled
+    });
+
+    function savePersistentData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          questions: state.questions,
+          config: state.config
+        }));
+      } catch (e) {
+        console.warn('Storage write error:', e);
+      }
+    }
+
+    function showModal(title, message, type = 'info', onConfirm = null) {
+      state.modal = { title, message, type, onConfirm };
+      render();
+    }
+
+    function closeModal() {
+      state.modal = null;
+      render();
+    }
+
+    /**
+     * ============================================================================
+     * 3. CUSTOM CARTOON SVG ILLUSTRATIONS (Smurfs, Gargamel, Village Scenery)
+     * ============================================================================
+     */
+    function getSmurfSVG(charId, extraClass = 'w-24 h-24', celebrating = false) {
+      if (charId === 'smurfette' || charId === 'tiny') {
+        return `<img src="./assets/ticonuong.jpg" alt="Smurfette" class="${extraClass} photo-character rounded-[28%] object-cover" />`;
+      }
+      const isPapa = charId === 'papa';
+      const isSmurfette = charId === 'smurfette' || charId === 'tiny';
+      const isBrainy = charId === 'brainy';
+      const isHefty = charId === 'hefty';
+      const isClumsy = charId === 'clumsy';
+      const isJokey = charId === 'jokey';
+      const isHandy = charId === 'handy';
+      const isChef = charId === 'chef';
+
+      const hatColor = isPapa ? '#dc2626' : '#ffffff';
+      const hatStroke = isPapa ? '#7f1d1d' : '#1e3a8a';
+      const pantsColor = isPapa ? '#dc2626' : (isHandy ? '#1d4ed8' : '#ffffff');
+
+      return `
+        <svg viewBox="0 0 140 160" class="${extraClass} drop-shadow-md overflow-visible" xmlns="http://www.w3.org/2000/svg">
+          <!-- Shadow on ground -->
+          <ellipse cx="70" cy="150" rx="34" ry="8" fill="rgba(15, 23, 42, 0.25)"/>
+
+          <!-- Legs & White Smurf Shoes -->
+          <path d="M52 118 L52 140 Q42 142 40 148 Q55 151 63 146 L63 118 Z" fill="${pantsColor}" stroke="#1e293b" stroke-width="2.5"/>
+          <path d="M77 118 L77 140 Q77 146 98 148 Q96 141 87 140 L87 118 Z" fill="${pantsColor}" stroke="#1e293b" stroke-width="2.5"/>
+
+          <!-- Arms (Raised if celebrating!) -->
+          ${celebrating ? `
+            <path d="M46 92 Q25 70 30 52" stroke="#38bdf8" stroke-width="11" stroke-linecap="round" fill="none"/>
+            <path d="M46 92 Q25 70 30 52" stroke="#0369a1" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+            <path d="M94 92 Q115 70 110 52" stroke="#38bdf8" stroke-width="11" stroke-linecap="round" fill="none"/>
+            <path d="M94 92 Q115 70 110 52" stroke="#0369a1" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+          ` : `
+            <path d="M46 92 Q32 105 38 118" stroke="#38bdf8" stroke-width="10" stroke-linecap="round" fill="none"/>
+            <path d="M94 92 Q108 105 102 118" stroke="#38bdf8" stroke-width="10" stroke-linecap="round" fill="none"/>
+          `}
+
+          <!-- Torso (Blue skin or Smurfette white dress or Handy overalls) -->
+          ${isSmurfette ? `
+            <path d="M48 84 L92 84 L100 124 Q70 130 40 124 Z" fill="#ffffff" stroke="#1e3a8a" stroke-width="2.5"/>
+          ` : `
+            <ellipse cx="70" cy="102" rx="23" ry="20" fill="#38bdf8" stroke="#0369a1" stroke-width="2.5"/>
+            <path d="M48 105 Q70 112 92 105 L90 122 Q70 127 50 122 Z" fill="${pantsColor}" stroke="#1e293b" stroke-width="2.5"/>
+          `}
+
+          ${isHandy ? `
+            <!-- Overalls straps & pencil behind ear -->
+            <line x1="56" y1="86" x2="56" y2="108" stroke="#1d4ed8" stroke-width="5"/>
+            <line x1="84" y1="86" x2="84" y2="108" stroke="#1d4ed8" stroke-width="5"/>
+            <rect x="93" y="54" width="16" height="4" rx="2" transform="rotate(-25 93 54)" fill="#facc15" stroke="#854d0e" stroke-width="1.5"/>
+          ` : ''}
+
+          ${isHefty ? `
+            <!-- Red heart tattoo on arm -->
+            <path d="M33 102 C31 99, 27 101, 33 107 C39 101, 35 99, 33 102 Z" fill="#ef4444"/>
+          ` : ''}
+
+          <!-- Smurfette Blonde Hair Back -->
+          ${isSmurfette ? `
+            <path d="M40 56 Q26 82 36 105 Q46 98 48 75 Z" fill="#fde047" stroke="#ca8a04" stroke-width="2"/>
+            <path d="M100 56 Q114 82 104 105 Q94 98 92 75 Z" fill="#fde047" stroke="#ca8a04" stroke-width="2"/>
+          ` : ''}
+
+          <!-- Head -->
+          <ellipse cx="70" cy="64" rx="26" ry="23" fill="#38bdf8" stroke="#0369a1" stroke-width="2.5"/>
+
+          <!-- Ears -->
+          <circle cx="43" cy="66" r="6" fill="#38bdf8" stroke="#0369a1" stroke-width="2.2"/>
+          <circle cx="97" cy="66" r="6" fill="#38bdf8" stroke="#0369a1" stroke-width="2.2"/>
+
+          <!-- Eyes -->
+          <ellipse cx="63" cy="60" rx="6.5" ry="8.5" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+          <ellipse cx="77" cy="60" rx="6.5" ry="8.5" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+          <circle cx="64.5" cy="61" r="3" fill="#0f172a"/>
+          <circle cx="75.5" cy="61" r="3" fill="#0f172a"/>
+          <circle cx="65.5" cy="59.5" r="1.1" fill="#ffffff"/>
+          <circle cx="76.5" cy="59.5" r="1.1" fill="#ffffff"/>
+
+          ${isSmurfette ? `
+            <!-- Eyelashes & Blonde Bangs -->
+            <line x1="56" y1="54" x2="52" y2="51" stroke="#0f172a" stroke-width="2"/>
+            <line x1="84" y1="54" x2="88" y2="51" stroke="#0f172a" stroke-width="2"/>
+            <path d="M46 48 Q72 38 94 52 Q76 54 52 50 Z" fill="#fde047" stroke="#ca8a04" stroke-width="2"/>
+          ` : ''}
+
+          ${isBrainy ? `
+            <!-- Big Round Glasses -->
+            <circle cx="62" cy="61" r="9.5" fill="none" stroke="#1e293b" stroke-width="2.8"/>
+            <circle cx="78" cy="61" r="9.5" fill="none" stroke="#1e293b" stroke-width="2.8"/>
+            <line x1="71.5" y1="61" x2="68.5" y2="61" stroke="#1e293b" stroke-width="2.8"/>
+          ` : ''}
+
+          <!-- Cute Round Smurf Nose -->
+          <ellipse cx="70" cy="68" rx="6.5" ry="5" fill="#0ea5e9" stroke="#0369a1" stroke-width="2"/>
+
+          <!-- Cheerful Smile -->
+          <path d="M60 76 Q70 84 80 76" fill="none" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round"/>
+
+          ${isPapa ? `
+            <!-- Fluffy White Beard & Mustache -->
+            <path d="M46 72 Q44 98 70 102 Q96 98 94 72 Q82 82 70 77 Q58 82 46 72 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+            <path d="M56 74 Q70 69 84 74 Q78 80 70 76 Q62 80 56 74 Z" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+          ` : ''}
+
+          <!-- Iconic Phrygian Smurf Hat (or Chef Hat) -->
+          ${isChef ? `
+            <path d="M45 48 C35 30, 52 14, 70 18 C88 14, 105 30, 95 48 Z" fill="#ffffff" stroke="#1e3a8a" stroke-width="2.5"/>
+            <rect x="47" y="42" width="46" height="8" rx="3" fill="#f1f5f9" stroke="#1e3a8a" stroke-width="2"/>
+          ` : `
+            <path d="M44 48 C42 22, 65 8, 92 16 C105 20, 102 36, 86 34 C76 33, 88 44, 96 48 Q70 43 44 48 Z"
+                  fill="${hatColor}" stroke="${hatStroke}" stroke-width="2.8" stroke-linejoin="round"
+                  transform="${isClumsy ? 'rotate(-7 70 46)' : ''}"/>
+          `}
+
+          <!-- Character Unique Props -->
+          ${isBrainy ? `
+            <!-- Red Spellbook -->
+            <rect x="86" y="96" width="22" height="26" rx="3" fill="#dc2626" stroke="#7f1d1d" stroke-width="2"/>
+            <line x1="90" y1="96" x2="90" y2="122" stroke="#fef08a" stroke-width="2"/>
+          ` : ''}
+          ${isJokey ? `
+            <!-- Surprise Gift Box -->
+            <rect x="84" y="98" width="24" height="22" rx="3" fill="#facc15" stroke="#854d0e" stroke-width="2"/>
+            <line x1="96" y1="98" x2="96" y2="120" stroke="#dc2626" stroke-width="4"/>
+            <line x1="84" y1="109" x2="108" y2="109" stroke="#dc2626" stroke-width="4"/>
+          ` : ''}
+          ${isHandy ? `
+            <!-- Wooden Hammer -->
+            <rect x="96" y="92" width="5" height="26" rx="2" fill="#b45309" stroke="#451a03" stroke-width="1.5"/>
+            <rect x="89" y="88" width="19" height="9" rx="2" fill="#64748b" stroke="#1e293b" stroke-width="2"/>
+          ` : ''}
+          ${isChef ? `
+            <!-- Cupcake / Whisk -->
+            <path d="M90 110 L106 110 L103 122 L93 122 Z" fill="#f59e0b" stroke="#78350f" stroke-width="1.5"/>
+            <circle cx="98" cy="107" r="7" fill="#f472b6"/>
+            <circle cx="98" cy="99" r="2.5" fill="#dc2626"/>
+          ` : ''}
+          ${isSmurfette ? `
+            <!-- Daisy Flower -->
+            <line x1="34" y1="122" x2="34" y2="96" stroke="#16a34a" stroke-width="3"/>
+            <circle cx="34" cy="94" r="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+            <circle cx="34" cy="94" r="3.5" fill="#facc15"/>
+          ` : ''}
+        </svg>
+      `;
+    }
+
+    function getGargamelSVG(extraClass = 'w-32 h-32') {
+      return `<img src="./assets/phuthuy.jpg" alt="Gargamel" class="${extraClass} photo-character rounded-[22%] object-cover" />`;
+    }
+
+    /**
+     * ============================================================================
+     * 4. LIVING ANIMATED SMURF VILLAGE BACKGROUND (Inspired by Reference Image)
+     * ============================================================================
+     */
+    function renderVillageBackdrop(blur = false) {
+      return `
+        <div class="absolute inset-0 overflow-hidden pointer-events-none select-none z-0">
+          <img src="./assets/manhinhcho2.jpg" alt="" class="absolute inset-0 w-full h-full object-cover ${blur ? 'map-backdrop-blur' : ''}" />
+          <div class="absolute inset-0 bg-sky-950/15"></div>
+        </div>
+      `;
+    }
+
+    /**
+     * ============================================================================
+     * 5. TOP HUD SCOREBOARD (Visible during Village, Question, and Reward screens)
+     * ============================================================================
+     */
+    function renderTopHUD(showProgress = true) {
+      const t1Active = state.answeringTeam === 1;
+      const t2Active = state.answeringTeam === 2;
+
+      return `
+        <header class="relative z-20 w-full px-3 sm:px-6 pt-3 pb-2 flex flex-wrap items-center justify-between gap-2">
+          <!-- TEAM 1 PANEL -->
+          <div class="flex items-center gap-2 sm:gap-3 bg-gradient-to-r from-blue-600 to-sky-500 text-white px-3 sm:px-5 py-2 rounded-2xl border-4 ${t1Active ? 'border-yellow-300 animate-pulse-glow scale-105' : 'border-blue-900/70 opacity-90'} shadow-lg transition-all">
+            <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-white flex items-center justify-center border-2 border-blue-900 shrink-0">
+              <img src="./assets/blue-team-avatar.jpg" alt="Gargamel" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full object-cover" style="object-position:center 20%"/>
+            </div>
+            <div>
+              <div class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-sky-100">${escapeHTML(state.config.team1Name)}</div>
+              <div class="flex items-center gap-1.5">
+                <span class="font-cartoon text-xl sm:text-3xl leading-none">${state.team1Score}</span>
+                <span class="text-xs font-bold text-yellow-200">PTS</span>
+                ${state.scoreDelta.team1 ? `<span class="ml-1 px-1.5 py-0.5 text-xs font-extrabold rounded-full ${state.scoreDelta.team1.startsWith('+') ? 'bg-emerald-400 text-emerald-950' : 'bg-rose-500 text-white'} animate-bounce">${state.scoreDelta.team1}</span>` : ''}
+              </div>
+            </div>
+          </div>
+
+          <!-- CENTER TURN & PROGRESS INDICATOR -->
+          <div class="order-3 md:order-2 w-full md:w-auto flex flex-col items-center justify-center bg-amber-50/95 backdrop-blur-sm px-4 py-1.5 rounded-2xl border-4 border-amber-800 shadow-lg">
+            <div class="flex items-center gap-2">
+              <span class="inline-block w-3 h-3 rounded-full ${t1Active ? 'bg-blue-600' : 'bg-purple-600'} animate-ping"></span>
+              <span class="font-cartoon text-sm sm:text-lg text-amber-950">
+                CURRENT TURN: <span class="${t1Active ? 'text-blue-600' : 'text-purple-600'} underline decoration-2">${t1Active ? escapeHTML(state.config.team1Name) : escapeHTML(state.config.team2Name)}</span>
+              </span>
+            </div>
+            ${showProgress ? `
+              <div class="text-xs font-extrabold text-amber-800 tracking-wide">
+                QUESTION ${Math.min(state.questionIndex + 1, state.gameQuestions.length)} / ${state.gameQuestions.length}
+              </div>
+            ` : ''}
+          </div>
+
+          <!-- TEAM 2 PANEL + QUICK CONTROLS -->
+          <div class="order-2 md:order-3 flex items-center gap-2">
+            <div class="flex items-center gap-2 sm:gap-3 bg-gradient-to-r from-purple-600 to-fuchsia-500 text-white px-3 sm:px-5 py-2 rounded-2xl border-4 ${t2Active ? 'border-yellow-300 animate-pulse-glow scale-105' : 'border-purple-950/70 opacity-90'} shadow-lg transition-all">
+              <div class="text-right">
+                <div class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-purple-100">${escapeHTML(state.config.team2Name)}</div>
+                <div class="flex items-center justify-end gap-1.5">
+                  ${state.scoreDelta.team2 ? `<span class="mr-1 px-1.5 py-0.5 text-xs font-extrabold rounded-full ${state.scoreDelta.team2.startsWith('+') ? 'bg-emerald-400 text-emerald-950' : 'bg-rose-500 text-white'} animate-bounce">${state.scoreDelta.team2}</span>` : ''}
+                  <span class="font-cartoon text-xl sm:text-3xl leading-none">${state.team2Score}</span>
+                  <span class="text-xs font-bold text-yellow-200">PTS</span>
+                </div>
+              </div>
+              <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-white flex items-center justify-center border-2 border-purple-950 shrink-0">
+                ${getSmurfSVG('smurfette', 'w-9 h-9 sm:w-10 sm:h-10')}
+              </div>
+            </div>
+
+            <!-- Sound & Home Mini Buttons -->
+            <div class="flex flex-col gap-1">
+              <button onclick="toggleQuickSound()" title="Toggle Sound" class="btn-cartoon w-9 h-9 rounded-xl bg-amber-100 hover:bg-amber-200 border-2 border-amber-800 flex items-center justify-center text-base shadow">
+                ${state.config.sfxEnabled ? '🔊' : '🔇'}
+              </button>
+              <button onclick="confirmReturnHome()" title="Main Menu" class="btn-cartoon w-9 h-9 rounded-xl bg-rose-100 hover:bg-rose-200 border-2 border-rose-800 flex items-center justify-center text-base shadow">
+                🏠
+              </button>
+            </div>
+          </div>
+        </header>
+      `;
+    }
+
+    /**
+     * ============================================================================
+     * 6. SCREEN RENDERERS
+     * ============================================================================
+     */
+
+    // SCREEN 1: MAIN MENU – TEAM INTRODUCTION
+    function renderMainMenu() {
+      return `
+        ${renderVillageBackdrop(false)}
+        <div class="relative z-10 flex-1 flex flex-col justify-between items-center px-4 py-5 sm:py-8 max-w-6xl mx-auto w-full">
+          <!-- Top Bar with Settings & Audio -->
+          <div class="w-full flex justify-end items-center gap-2">
+            <button onclick="toggleQuickSound()" class="btn-cartoon px-3.5 py-2 rounded-2xl bg-white/90 hover:bg-white border-4 border-sky-800 font-cartoon text-sky-900 text-sm sm:text-base shadow-md flex items-center gap-1.5">
+              <span>${state.config.sfxEnabled ? '🔊 SOUND ON' : '🔇 SOUND OFF'}</span>
+            </button>
+            <button onclick="openSettings()" class="btn-cartoon px-4 py-2 rounded-2xl bg-amber-300 hover:bg-amber-200 border-4 border-amber-900 font-cartoon text-amber-950 text-sm sm:text-base shadow-md flex items-center gap-1.5">
+              <span>⚙️ SETTINGS</span>
+            </button>
+          </div>
+
+          <!-- Game Title Banner -->
+          <div class="text-center my-2 sm:my-4 animate-float">
+            <div class="inline-block bg-sky-500/30 backdrop-blur-xs px-6 py-3 rounded-3xl">
+              <h1 class="font-cartoon text-4xl sm:text-6xl md:text-7xl font-bold text-white cartoon-title tracking-wide">
+                THE SMURFS
+              </h1>
+              <h2 class="font-cartoon text-xl sm:text-3xl md:text-4xl font-bold text-yellow-300 cartoon-subtitle mt-1">
+                MAGICAL VILLAGE QUIZ ADVENTURE
+              </h2>
+            </div>
+          </div>
+
+          <!-- Competing Teams Showcase -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-10 w-full max-w-4xl my-2">
+            <!-- TEAM 1 CARD (Blue Theme) -->
+            <div class="bg-gradient-to-b from-sky-400 to-blue-600 rounded-3xl p-5 sm:p-6 border-4 border-blue-950 shadow-2xl flex flex-col items-center text-white relative overflow-hidden">
+              <div class="absolute -top-10 -right-10 w-32 h-32 bg-white/15 rounded-full"></div>
+              <span class="px-4 py-1 rounded-full bg-blue-950/60 text-sky-200 text-xs font-extrabold uppercase tracking-widest mb-2">BLUE VILLAGE SQUAD</span>
+              <div class="animate-idle-wave my-1">
+                <img src="./assets/blue-team-avatar.jpg" alt="Gargamel" class="w-28 h-28 sm:w-36 sm:h-36 photo-character rounded-[28%] object-cover" style="object-position:center 20%"/>
+              </div>
+              <h3 class="font-cartoon text-2xl sm:text-3xl text-white drop-shadow mt-1">${escapeHTML(state.config.team1Name)}</h3>
+              <div class="mt-3 bg-white text-blue-900 px-6 py-2 rounded-2xl border-4 border-blue-950 shadow-inner flex items-baseline gap-2">
+                <span class="font-cartoon text-3xl sm:text-4xl">${state.config.initialScore}</span>
+                <span class="font-extrabold text-sm uppercase">STARTING POINTS</span>
+              </div>
+            </div>
+
+            <!-- TEAM 2 CARD (Purple Theme) -->
+            <div class="bg-gradient-to-b from-fuchsia-500 to-purple-700 rounded-3xl p-5 sm:p-6 border-4 border-purple-950 shadow-2xl flex flex-col items-center text-white relative overflow-hidden">
+              <div class="absolute -top-10 -left-10 w-32 h-32 bg-white/15 rounded-full"></div>
+              <span class="px-4 py-1 rounded-full bg-purple-950/60 text-fuchsia-200 text-xs font-extrabold uppercase tracking-widest mb-2">PURPLE VILLAGE SQUAD</span>
+              <div class="animate-idle-bounce my-1">
+                ${getSmurfSVG('smurfette', 'w-28 h-28 sm:w-36 sm:h-36')}
+              </div>
+              <h3 class="font-cartoon text-2xl sm:text-3xl text-white drop-shadow mt-1">${escapeHTML(state.config.team2Name)}</h3>
+              <div class="mt-3 bg-white text-purple-900 px-6 py-2 rounded-2xl border-4 border-purple-950 shadow-inner flex items-baseline gap-2">
+                <span class="font-cartoon text-3xl sm:text-4xl">${state.config.initialScore}</span>
+                <span class="font-extrabold text-sm uppercase">STARTING POINTS</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Center START GAME Button -->
+          <div class="mt-4 mb-2 flex flex-col items-center">
+            <button onclick="startNewAdventure()" class="btn-cartoon px-10 sm:px-14 py-4 sm:py-5 rounded-full bg-gradient-to-b from-lime-400 to-green-600 hover:from-lime-300 hover:to-green-500 text-white font-cartoon text-2xl sm:text-4xl border-4 border-green-950 shadow-[0_8px_0_#14532d] tracking-wider flex items-center gap-3">
+              <span>🍄 START GAME</span>
+            </button>
+            <p class="mt-3 text-xs sm:text-sm font-extrabold text-emerald-950 bg-white/80 px-4 py-1 rounded-full shadow">
+              ${Math.min(state.config.totalQuestions, state.questions.length)} Village Questions Ready • Classroom 2-Team Adventure
+            </p>
+          </div>
+        </div>
+      `;
+    }
+
+    // SCREEN 2: TEAM SELECTION – SPIN THE WHEEL
+    function renderTeamRoulette() {
+      const hasResult = state.teamWheelResult !== null && !state.teamWheelSpinning;
+      const winnerName = state.teamWheelResult === 1 ? state.config.team1Name : state.config.team2Name;
+
+      // Generate 16 decorative golden rim bulbs
+      const bulbs = Array.from({ length: 16 }).map((_, i) => {
+        const angle = (i * 360) / 16;
+        return `<div class="absolute w-3.5 h-3.5 rounded-full bg-yellow-100 shadow-[0_0_8px_#fef08a]" style="top: 50%; left: 50%; transform: rotate(${angle}deg) translate(174px) translate(-50%, -50%); animation: bulbBlink 1s infinite ${i * 0.1}s;"></div>`;
+      }).join('');
+
+      return `
+        ${renderVillageBackdrop(false)}
+        <div class="relative z-10 flex-1 flex flex-col items-center justify-center px-4 py-6 max-w-4xl mx-auto w-full">
+          <div class="bg-amber-50/95 backdrop-blur-md rounded-3xl p-6 sm:p-8 border-4 border-amber-900 shadow-2xl w-full flex flex-col items-center text-center">
+            <span class="px-4 py-1 rounded-full bg-amber-200 text-amber-900 font-extrabold text-xs uppercase tracking-widest mb-1">FIRST TURN ROULETTE</span>
+            <h2 class="font-cartoon text-2xl sm:text-4xl text-amber-950 mb-4">WHO WILL PLAY FIRST?</h2>
+
+            <!-- Golden Wheel Assembly (Inspired by vongquay.jpg) -->
+            <div class="relative w-80 h-80 sm:w-96 sm:h-96 my-2 flex items-center justify-center">
+              <!-- Top Ruby Pointer -->
+              <div class="absolute -top-5 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center drop-shadow-lg">
+                <div class="w-8 h-8 rounded-full bg-gradient-to-b from-yellow-300 to-amber-600 border-2 border-amber-950 flex items-center justify-center">
+                  <div class="w-4 h-4 rounded-full bg-rose-600 border border-rose-950"></div>
+                </div>
+                <div class="w-0 h-0 border-l-[12px] border-l-transparent border-r-[12px] border-r-transparent border-t-[22px] border-t-amber-500 -mt-1"></div>
+              </div>
+
+              <!-- Outer Golden Frame -->
+              <div class="absolute inset-0 rounded-full bg-gradient-to-b from-yellow-300 via-amber-500 to-yellow-700 border-4 border-amber-950 shadow-2xl"></div>
+              <div class="hidden sm:block">${bulbs}</div>
+
+              <!-- Rotating 2-Section Wheel SVG -->
+              <div id="team-wheel-disc" class="relative w-72 h-72 sm:w-[22rem] sm:h-[22rem] rounded-full overflow-hidden border-4 border-amber-950 shadow-inner ${state.teamWheelSpinning ? 'wheel-spin-active' : ''}"
+                   style="transform: rotate(${state.teamWheelSpinning ? state.teamWheelStartRotation : state.teamWheelRotation}deg); transition: none;">
+                <svg viewBox="0 0 200 200" class="w-full h-full">
+                  <path d="M100 100 L100 0 A100 100 0 0 0 100 200 Z" fill="#2563eb"/>
+                  <path d="M100 100 L100 0 A100 100 0 0 1 100 200 Z" fill="#9333ea"/>
+                  <line x1="100" y1="0" x2="100" y2="200" stroke="#facc15" stroke-width="4"/>
+                  <text x="49" y="106" fill="#fff" stroke="#172554" stroke-width="1" paint-order="stroke" font-family="Fredoka, sans-serif" font-weight="700" font-size="17" text-anchor="middle" textLength="82" lengthAdjust="spacingAndGlyphs" transform="rotate(-90 49 106)">${escapeHTML(state.config.team1Name)}</text>
+                  <text x="151" y="106" fill="#fff" stroke="#581c87" stroke-width="1" paint-order="stroke" font-family="Fredoka, sans-serif" font-weight="700" font-size="17" text-anchor="middle" textLength="82" lengthAdjust="spacingAndGlyphs" transform="rotate(90 151 106)">${escapeHTML(state.config.team2Name)}</text>
+                </svg>
+              </div>
+
+            </div>
+
+            <!-- Result Announcement or Spin Prompt -->
+            <div class="mt-4 min-h-[96px] flex flex-col items-center justify-center">
+              ${hasResult ? `
+                <div class="px-6 py-3 rounded-2xl ${state.teamWheelResult === 1 ? 'bg-blue-600 border-blue-950' : 'bg-purple-600 border-purple-950'} text-white border-4 shadow-lg animate-bounce">
+                  <div class="font-cartoon text-xl sm:text-3xl tracking-wide">
+                    🎉 ${escapeHTML(winnerName)} WILL PLAY FIRST!
+                  </div>
+                </div>
+                <button onclick="enterVillageSelection()" class="btn-cartoon mt-4 px-10 py-3.5 rounded-full bg-gradient-to-b from-lime-400 to-green-600 text-white font-cartoon text-2xl border-4 border-green-950 shadow-[0_6px_0_#14532d]">
+                  PLAY ▶
+                </button>
+              ` : `
+                <button onclick="spinTeamWheel()" ${state.teamWheelSpinning ? 'disabled' : ''}
+                  class="btn-cartoon px-10 py-3.5 rounded-full bg-gradient-to-b from-amber-400 to-orange-500 text-amber-950 font-cartoon text-2xl border-4 border-amber-950 shadow-[0_6px_0_#78350f]">
+                  ${state.teamWheelSpinning ? 'SPINNING...' : '🎯 SPIN THE WHEEL'}
+                </button>
+              `}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // SCREEN 3: CHARACTER SELECTION – EXPLORE THE SMURF VILLAGE
+    function renderVillageSelection() {
+      return `
+        ${renderVillageBackdrop(true)}
+        ${renderTopHUD(true)}
+
+        <div class="relative z-10 flex-1 flex flex-col justify-between px-3 sm:px-6 pb-4">
+          <!-- Instruction Banner -->
+          <div class="mx-auto mt-1 bg-white/95 backdrop-blur-sm px-5 py-2 rounded-full border-3 border-sky-800 shadow-md text-center">
+            <p class="font-cartoon text-sm sm:text-lg text-sky-950">
+              ✨ <span class="${state.answeringTeam === 1 ? 'text-blue-600' : 'text-purple-600'}">${state.answeringTeam === 1 ? escapeHTML(state.config.team1Name) : escapeHTML(state.config.team2Name)}</span>, choose a Smurf villager to unlock your next challenge!
+            </p>
+          </div>
+
+          <div class="question-map my-2">
+            <img class="question-map-art" src="./assets/village-question-map.png" alt="Smurf village question map with twelve marked stops"/>
+            ${state.gameQuestions.map((q, idx) => {
+              const isCompleted = state.completedQuestionIds.includes(q.id);
+              if (!Number.isInteger(q.mapPoint) || !MAP_STOPS[q.mapPoint]) return '';
+              const { x: leftPct, y: topPct } = MAP_STOPS[q.mapPoint];
+              const mapCharacter = MAP_CHARACTERS[q.mapPoint % MAP_CHARACTERS.length];
+              const motions = ['map-character-bob', 'map-character-sway', 'map-character-hop'];
+              const motion = motions[q.mapPoint % motions.length];
+              const duration = (2.8 + (q.mapPoint % 5) * 0.4).toFixed(2);
+              const delay = (-(q.mapPoint % 4) * 0.6).toFixed(2);
+
+              return `
+                <button
+                  type="button"
+                  aria-label="${isCompleted ? 'Completed' : 'Open'} question ${idx + 1}: ${escapeHTML(mapCharacter.name)}"
+                  onclick="${isCompleted ? '' : `selectVillageQuestion('${q.id}')`}"
+                  ${isCompleted ? 'disabled' : ''}
+                  style="left:${leftPct}%;top:${topPct}%;--map-duration:${duration}s;--map-delay:${delay}s"
+                  class="map-stop ${idx === 0 ? 'map-stop-first' : ''} ${isCompleted ? 'map-stop-done' : ''}">
+                  <img src="${mapCharacter.image}" alt="${escapeHTML(mapCharacter.name)}" class="map-stop-avatar ${motion}" />
+                  <span class="map-stop-number">${isCompleted ? '✓' : idx + 1}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+          <div class="mb-1 rounded-full bg-amber-50/95 px-4 py-1 text-xs font-extrabold text-amber-950 shadow">
+            ✨ Follow the path and tap an open Smurf stop
+          </div>
+
+        </div>
+      `;
+    }
+
+    // SCREEN 4: QUIZ QUESTION & WRONG ANSWER (GARGAMEL) SCREEN
+    function renderQuizQuestion() {
+      const q = state.gameQuestions.find(item => item.id === state.selectedQuestionId);
+      if (!q) return renderVillageSelection();
+
+      const charInfo = SMURF_CHARACTERS.find(c => c.id === q.character) || SMURF_CHARACTERS[0];
+      const isFailedDialog = state.screen === 'FAILED_QUESTION';
+
+      const options = [
+        { key: 'A', text: q.answerA, color: 'from-sky-400 to-blue-600 border-blue-950' },
+        { key: 'B', text: q.answerB, color: 'from-emerald-400 to-green-600 border-green-950' },
+        { key: 'C', text: q.answerC, color: 'from-amber-400 to-orange-500 border-amber-950' },
+        { key: 'D', text: q.answerD, color: 'from-fuchsia-400 to-purple-600 border-purple-950' }
+      ];
+
+      const attemptsLeft = Math.max(0, state.config.maxAttempts - state.wrongAttemptsForCurrent);
+
+      return `
+        ${renderVillageBackdrop(false)}
+        ${renderTopHUD(true)}
+
+        <div class="relative z-10 flex-1 flex flex-col items-center justify-center px-3 sm:px-6 py-3 max-w-5xl mx-auto w-full">
+          <!-- Main Question Card -->
+          <div class="w-full bg-amber-50/95 backdrop-blur-md rounded-3xl p-4 sm:p-7 border-4 border-amber-900 shadow-2xl">
+            
+            <!-- Header Row: Character Challenge Title & Attempts Badge -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-amber-200">
+              <div class="flex items-center gap-2">
+                <span class="px-3.5 py-1 rounded-full bg-sky-600 text-white font-cartoon text-sm sm:text-lg uppercase shadow">
+                  🍄 ${escapeHTML(charInfo.name.toUpperCase())}'S CHALLENGE
+                </span>
+              </div>
+              <div class="flex items-center gap-1.5 bg-rose-100 px-3 py-1 rounded-full border-2 border-rose-300">
+                <span class="text-xs font-extrabold text-rose-900 uppercase">Attempts Left:</span>
+                ${Array.from({ length: state.config.maxAttempts }).map((_, i) => `
+                  <span class="text-base">${i < attemptsLeft ? '❤️' : '🖤'}</span>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Character + Cartoon Dialogue Bubble -->
+            <div class="flex flex-col sm:flex-row items-center gap-4 sm:gap-6 my-4">
+              <div class="shrink-0 animate-idle-bounce">
+                ${getSmurfSVG(charInfo.id, 'w-24 h-24 sm:w-32 sm:h-32')}
+              </div>
+              <div class="relative flex-1 bg-white rounded-3xl p-5 sm:p-6 border-4 border-sky-900 shadow-md w-full">
+                <!-- Speech Bubble Tail -->
+                <div class="hidden sm:block absolute top-1/2 -left-4 -translate-y-1/2 w-6 h-6 bg-white border-l-4 border-b-4 border-sky-900 rotate-45"></div>
+                <p class="font-cartoon text-xl sm:text-2xl md:text-3xl text-slate-900 leading-snug">
+                  "${escapeHTML(q.question)}"
+                </p>
+              </div>
+            </div>
+
+            <!-- 4 Answer Buttons (A, B, C, D) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 mt-4">
+              ${options.map(opt => {
+                const isPreviouslyDisabled = state.disabledOptions.includes(opt.key);
+                const isCorrectKey = q.correctAnswer === opt.key;
+
+                let btnStyle = `bg-gradient-to-b ${opt.color} text-white`;
+                let badgeStyle = 'bg-white text-slate-900';
+
+                if (isFailedDialog && isCorrectKey) {
+                  btnStyle = 'bg-gradient-to-b from-lime-400 to-green-600 border-green-950 text-white';
+                } else if (isPreviouslyDisabled) {
+                  btnStyle = 'bg-slate-300 border-slate-500 text-slate-500 opacity-55';
+                  badgeStyle = 'bg-slate-400 text-white';
+                }
+
+                const lockButtons = isFailedDialog || isPreviouslyDisabled;
+
+                return `
+                  <button
+                    onclick="submitAnswer('${opt.key}')"
+                    ${lockButtons ? 'disabled' : ''}
+                    class="btn-cartoon p-3.5 sm:p-4 rounded-2xl border-4 ${btnStyle} shadow-lg flex items-center gap-3.5 text-left transition-all">
+                    <span class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl ${badgeStyle} font-cartoon text-xl sm:text-2xl flex items-center justify-center shrink-0 shadow">
+                      ${opt.key}
+                    </span>
+                    <span class="font-bold text-base sm:text-xl leading-snug">
+                      ${escapeHTML(opt.text)}
+                    </span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- OVERLAY DIALOGUE: ATTEMPTS EXHAUSTED -->
+          ${isFailedDialog ? `
+            <div class="fixed inset-0 z-40 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
+              <div class="bg-gradient-to-b from-rose-950 to-slate-950 text-white rounded-3xl p-6 sm:p-8 max-w-md w-full border-4 border-rose-600 shadow-2xl text-center flex flex-col items-center">
+                <div class="animate-villain">
+                  ${getGargamelSVG('w-32 h-32')}
+                </div>
+                <span class="mt-2 px-4 py-1 rounded-full bg-rose-600 text-white font-cartoon text-sm uppercase">💀 ${state.config.maxAttempts} INCORRECT ATTEMPTS!</span>
+                <h3 class="font-cartoon text-2xl sm:text-3xl text-yellow-300 mt-3">
+                  "Ha! Ha! Ha! Nobody solved it!"
+                </h3>
+                <p class="text-sm sm:text-base text-rose-200 mt-2 font-bold">
+                  Correct answer was <span class="text-lime-400 font-extrabold">${q.correctAnswer}</span>. The penalty has already been applied.
+                </p>
+                <button onclick="proceedAfterFailedQuestion()" class="btn-cartoon mt-6 px-8 py-3.5 rounded-full bg-gradient-to-b from-sky-400 to-blue-600 text-white font-cartoon text-xl border-4 border-blue-950 shadow-lg">
+                  NEXT QUESTION ▶
+                </button>
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    // SCREEN 5: LUCKY REWARD WHEEL
+    function renderRewardWheel() {
+      const rewards = getActiveRewardsList(state.rewardWheelMode);
+      const hasResult = state.rewardWheelResult !== null && !state.rewardWheelSpinning;
+      const sliceAngle = 360 / rewards.length;
+
+      const slicesSVG = rewards.map((r, i) => {
+        const startAngle = i * sliceAngle;
+        const endAngle = (i + 1) * sliceAngle;
+        const midAngle = startAngle + sliceAngle / 2;
+        const rad1 = ((startAngle - 90) * Math.PI) / 180;
+        const rad2 = ((endAngle - 90) * Math.PI) / 180;
+        const x1 = 150 + 145 * Math.cos(rad1);
+        const y1 = 150 + 145 * Math.sin(rad1);
+        const x2 = 150 + 145 * Math.cos(rad2);
+        const y2 = 150 + 145 * Math.sin(rad2);
+        const largeArc = sliceAngle > 180 ? 1 : 0;
+        const midRadians = (midAngle * Math.PI) / 180;
+        const labelX = 150 + 92 * Math.sin(midRadians);
+        const labelY = 150 - 92 * Math.cos(midRadians);
+        const textRotation = midAngle > 90 && midAngle < 270 ? midAngle + 180 : midAngle;
+
+        return `
+          <g>
+            <path d="M150 150 L${x1} ${y1} A145 145 0 ${largeArc} 1 ${x2} ${y2} Z" fill="${r.color}" stroke="#f8fafc" stroke-width="3"/>
+            <text x="${labelX}" y="${labelY}" transform="rotate(${textRotation} ${labelX} ${labelY})" fill="#ffffff" stroke="#172554" stroke-width="1.2" paint-order="stroke" font-family="Fredoka, sans-serif" font-weight="700" font-size="23" text-anchor="middle">${escapeHTML(r.shortLabel)}</text>
+          </g>
+        `;
+      }).join('');
+
+      return `
+        ${renderVillageBackdrop(false)}
+        ${renderTopHUD(true)}
+
+        <div class="relative z-10 flex-1 flex flex-col items-center justify-center px-3 sm:px-6 py-2 max-w-4xl mx-auto w-full">
+          <div class="bg-amber-50/95 backdrop-blur-md rounded-3xl p-4 sm:p-6 border-4 border-amber-900 shadow-2xl w-full flex flex-col items-center text-center">
+            
+            <!-- Smurfette Header Dialogue -->
+            <div class="flex items-center gap-3 bg-sky-100 px-4 py-2 rounded-2xl border-2 border-sky-400 mb-3">
+              <div class="animate-idle-bounce shrink-0">
+                ${getSmurfSVG('smurfette', 'w-14 h-14', true)}
+              </div>
+              <div class="text-left">
+                <div class="text-xs font-extrabold text-sky-700 uppercase">${state.rewardWheelMode === 'penalty' ? 'GARGAMEL’S PENALTY WHEEL' : 'SMURFETTE’S LUCKY WHEEL'}</div>
+                <div class="font-cartoon text-lg sm:text-2xl text-sky-950">${state.rewardWheelMode === 'penalty' ? 'A wrong answer! Spin to see the penalty.' : 'Excellent, here is your reward.'}</div>
+              </div>
+            </div>
+
+            <!-- Prize Wheel -->
+            <div class="relative w-80 h-80 sm:w-96 sm:h-96 my-1 flex items-center justify-center">
+              <!-- Top Ruby Pointer -->
+              <div class="absolute -top-5 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center drop-shadow-lg">
+                <div class="w-8 h-8 rounded-full bg-gradient-to-b from-yellow-300 to-amber-600 border-2 border-amber-950 flex items-center justify-center">
+                  <div class="w-4 h-4 rounded-full bg-rose-600 border border-rose-950"></div>
+                </div>
+                <div class="w-0 h-0 border-l-[12px] border-l-transparent border-r-[12px] border-r-transparent border-t-[22px] border-t-amber-500 -mt-1"></div>
+              </div>
+
+              <!-- Golden Rim -->
+              <div class="absolute inset-0 rounded-full bg-gradient-to-b from-yellow-300 via-amber-500 to-yellow-700 border-4 border-amber-950 shadow-2xl"></div>
+
+                <!-- Rotating Prize Disc -->
+                <div id="reward-wheel-disc" class="relative w-72 h-72 sm:w-[22rem] sm:h-[22rem] rounded-full overflow-hidden border-4 border-amber-950 shadow-inner ${state.rewardWheelSpinning ? 'wheel-spin-active' : ''}"
+                     style="transform: rotate(${state.rewardWheelSpinning ? state.rewardWheelStartRotation : state.rewardWheelRotation}deg); transition: none;">
+                <svg viewBox="0 0 300 300" class="w-full h-full" role="img" aria-label="Wheel of reward results">
+                  ${slicesSVG}
+                </svg>
+              </div>
+
+            </div>
+
+            <!-- Action / Result Area -->
+            <div class="mt-3 min-h-[110px] flex flex-col items-center justify-center w-full">
+              ${hasResult ? `
+                <div class="px-6 py-3 rounded-2xl text-white border-4 border-amber-950 shadow-xl animate-bounce max-w-md w-full" style="background-color: ${state.rewardWheelResult.color};">
+                  <div class="font-cartoon text-xl sm:text-2xl">
+                    ${escapeHTML(state.rewardWheelResult.label)}
+                  </div>
+                  <div class="text-xs sm:text-sm font-bold text-white/95 mt-0.5">
+                    ${escapeHTML(state.rewardWheelResult.desc)}
+                  </div>
+                </div>
+                <button onclick="continueAfterReward()" class="btn-cartoon mt-3 px-10 py-3 rounded-full bg-gradient-to-b from-lime-400 to-green-600 text-white font-cartoon text-xl sm:text-2xl border-4 border-green-950 shadow-[0_6px_0_#14532d]">
+                  CONTINUE ▶
+                </button>
+              ` : `
+                <button onclick="spinRewardWheel()" ${state.rewardWheelSpinning ? 'disabled' : ''}
+                  class="btn-cartoon px-10 py-3.5 rounded-full bg-gradient-to-b from-amber-400 to-orange-500 text-amber-950 font-cartoon text-2xl border-4 border-amber-950 shadow-[0_6px_0_#78350f]">
+                  ${state.rewardWheelSpinning ? (state.rewardWheelMode === 'penalty' ? 'SPINNING FOR PENALTY...' : 'SPINNING FOR REWARD...') : 'SPIN WHEEL'}
+                </button>
+              `}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // SCREEN 6: FINAL RESULTS – THE WINNER'S CELEBRATION
+    function renderGameOver() {
+      const t1 = state.team1Score;
+      const t2 = state.team2Score;
+      let announcement = "IT'S A TIE! BOTH TEAMS ARE CHAMPIONS!";
+      let bannerStyle = 'from-amber-400 via-yellow-300 to-amber-500 text-amber-950';
+
+      if (t1 > t2) {
+        announcement = `${escapeHTML(state.config.team1Name)} IS THE CHAMPION!`;
+        bannerStyle = 'from-blue-500 via-sky-400 to-blue-600 text-white';
+      } else if (t2 > t1) {
+        announcement = `${escapeHTML(state.config.team2Name)} IS THE CHAMPION!`;
+        bannerStyle = 'from-purple-600 via-fuchsia-500 to-purple-700 text-white';
+      }
+
+      return `
+        ${renderVillageBackdrop(false)}
+        <div class="relative z-10 flex-1 flex flex-col items-center justify-center px-4 py-6 max-w-5xl mx-auto w-full">
+          <div class="bg-amber-50/95 backdrop-blur-md rounded-3xl p-6 sm:p-8 border-4 border-amber-900 shadow-2xl w-full text-center flex flex-col items-center">
+            
+            <span class="px-4 py-1 rounded-full bg-yellow-300 border-2 border-amber-800 text-amber-950 font-extrabold text-xs uppercase tracking-widest">
+              🏆 GRAND VILLAGE FINALE 🏆
+            </span>
+
+            <!-- Winner Announcement Banner -->
+            <div class="mt-3 px-6 py-4 rounded-3xl bg-gradient-to-r ${bannerStyle} border-4 border-amber-950 shadow-xl w-full">
+              <h1 class="font-cartoon text-2xl sm:text-4xl md:text-5xl tracking-wide drop-shadow">
+                🎉 ${announcement} 🎉
+              </h1>
+            </div>
+
+            <!-- Dancing Celebration Smurfs -->
+            <div class="flex items-end justify-center gap-2 sm:gap-6 my-5">
+              <div class="animate-celebrate" style="animation-delay: 0s;">${getSmurfSVG('hefty', 'w-20 h-20 sm:w-28 sm:h-28', true)}</div>
+              <div class="animate-celebrate" style="animation-delay: 0.2s;">${getSmurfSVG('papa', 'w-24 h-24 sm:w-32 sm:h-32', true)}</div>
+              <div class="animate-celebrate" style="animation-delay: 0.4s;">${getSmurfSVG('smurfette', 'w-24 h-24 sm:w-32 sm:h-32', true)}</div>
+              <div class="hidden sm:block animate-celebrate" style="animation-delay: 0.15s;">${getSmurfSVG('brainy', 'w-24 h-24 sm:w-28 sm:h-28', true)}</div>
+            </div>
+
+            <!-- Final Scoreboard -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full max-w-2xl mb-6">
+              <div class="p-4 rounded-2xl bg-blue-600 text-white border-4 ${t1 >= t2 ? 'border-yellow-300 ring-4 ring-yellow-300/60' : 'border-blue-950'} shadow-lg">
+                <div class="text-sm font-extrabold uppercase text-sky-200">${escapeHTML(state.config.team1Name)}</div>
+                <div class="font-cartoon text-4xl sm:text-5xl mt-1">${t1} <span class="text-lg">PTS</span></div>
+                ${t1 > t2 ? '<div class="mt-1 text-xs font-extrabold text-yellow-300">👑 1ST PLACE</div>' : ''}
+              </div>
+              <div class="p-4 rounded-2xl bg-purple-600 text-white border-4 ${t2 >= t1 ? 'border-yellow-300 ring-4 ring-yellow-300/60' : 'border-purple-950'} shadow-lg">
+                <div class="text-sm font-extrabold uppercase text-purple-200">${escapeHTML(state.config.team2Name)}</div>
+                <div class="font-cartoon text-4xl sm:text-5xl mt-1">${t2} <span class="text-lg">PTS</span></div>
+                ${t2 > t1 ? '<div class="mt-1 text-xs font-extrabold text-yellow-300">👑 1ST PLACE</div>' : ''}
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-wrap items-center justify-center gap-4">
+              <button onclick="playAgain()" class="btn-cartoon px-8 py-4 rounded-full bg-gradient-to-b from-lime-400 to-green-600 text-white font-cartoon text-xl sm:text-2xl border-4 border-green-950 shadow-[0_6px_0_#14532d]">
+                🔄 PLAY AGAIN
+              </button>
+              <button onclick="returnToMainMenu()" class="btn-cartoon px-8 py-4 rounded-full bg-gradient-to-b from-sky-400 to-blue-600 text-white font-cartoon text-xl sm:text-2xl border-4 border-blue-950 shadow-[0_6px_0_#1e3a8a]">
+                🏠 MAIN MENU
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // SCREEN 7: TEACHER SETTINGS & QUESTION MANAGEMENT
+    function renderSettingsPage() {
+      const filteredQuestions = state.questions.filter(q =>
+        q.question.toLowerCase().includes(state.questionSearch.toLowerCase()) ||
+        q.answerA.toLowerCase().includes(state.questionSearch.toLowerCase()) ||
+        q.answerB.toLowerCase().includes(state.questionSearch.toLowerCase()) ||
+        q.answerC.toLowerCase().includes(state.questionSearch.toLowerCase()) ||
+        q.answerD.toLowerCase().includes(state.questionSearch.toLowerCase())
+      );
+
+      const editingQ = state.editingQuestionId ? state.questions.find(q => q.id === state.editingQuestionId) : null;
+      const importAppendExceedsLimit = state.importPreview &&
+        state.questions.length + state.importPreview.valid.length > MAX_QUESTIONS;
+      const wheelValueFields = [
+        ['add1', 'Add points'],
+        ['add2', 'Add points'],
+        ['add3', 'Add points'],
+        ['multiply', 'Multiply by'],
+        ['subtract1', 'Lose points'],
+        ['subtract2', 'Lose points'],
+        ['subtract3', 'Lose points'],
+        ['divide', 'Divide by']
+      ];
+
+      return `
+        <div class="min-h-screen bg-gradient-to-b from-sky-200 via-sky-100 to-emerald-100 p-3 sm:p-6">
+          <div class="max-w-6xl mx-auto bg-white rounded-3xl border-4 border-sky-900 shadow-2xl overflow-hidden">
+            
+            <!-- Settings Header -->
+            <div class="bg-gradient-to-r from-sky-600 to-blue-700 text-white p-4 sm:p-6 flex flex-wrap items-center justify-between gap-3 border-b-4 border-sky-950">
+              <div class="flex items-center gap-3">
+                <span class="text-3xl">⚙️</span>
+                <div>
+                  <h1 class="font-cartoon text-2xl sm:text-3xl">TEACHER VILLAGE CONTROL CENTER</h1>
+                  <p class="text-xs sm:text-sm text-sky-100 font-bold">Manage Questions, Bulk Import (CSV/Excel/JSON), and Customize Rules</p>
+                </div>
+              </div>
+              <button onclick="returnToMainMenu()" class="btn-cartoon px-5 py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-amber-950 font-cartoon text-base sm:text-lg border-3 border-amber-950 shadow">
+                ← BACK TO GAME
+              </button>
+            </div>
+
+            <!-- Navigation Tabs -->
+            <div class="flex flex-wrap gap-2 bg-sky-50 p-3 border-b-2 border-sky-200">
+              <button onclick="switchSettingsTab('questions')" class="btn-cartoon px-5 py-2.5 rounded-xl font-cartoon text-sm sm:text-base border-2 ${state.settingsTab === 'questions' ? 'bg-sky-600 text-white border-sky-900' : 'bg-white text-sky-900 border-sky-300'}">
+                📝 QUESTIONS (${state.questions.length})
+              </button>
+              <button onclick="switchSettingsTab('import')" class="btn-cartoon px-5 py-2.5 rounded-xl font-cartoon text-sm sm:text-base border-2 ${state.settingsTab === 'import' ? 'bg-sky-600 text-white border-sky-900' : 'bg-white text-sky-900 border-sky-300'}">
+                📥 BULK IMPORT / EXPORT
+              </button>
+              <button onclick="switchSettingsTab('config')" class="btn-cartoon px-5 py-2.5 rounded-xl font-cartoon text-sm sm:text-base border-2 ${state.settingsTab === 'config' ? 'bg-sky-600 text-white border-sky-900' : 'bg-white text-sky-900 border-sky-300'}">
+                🎛️ GAME RULES & AUDIO
+              </button>
+            </div>
+
+            <!-- TAB 1: QUESTION EDITOR & LIST -->
+            ${state.settingsTab === 'questions' ? `
+              <div class="p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+                
+                <!-- Left Form: Add / Edit Question -->
+                <div class="lg:col-span-5 bg-amber-50 rounded-2xl p-4 sm:p-5 border-3 border-amber-400 h-fit">
+                  <div class="flex items-center justify-between mb-3">
+                    <h2 class="font-cartoon text-xl text-amber-950">
+                      ${editingQ ? '✏️ EDIT QUESTION' : '➕ ADD NEW QUESTION'}
+                    </h2>
+                    ${editingQ ? `<button onclick="cancelEditQuestion()" class="text-xs font-extrabold text-rose-600 underline">Cancel Edit</button>` : ''}
+                  </div>
+                  ${!editingQ && state.questions.length >= MAX_QUESTIONS ? `
+                    <p class="mb-3 rounded-xl bg-rose-100 px-3 py-2 text-sm font-bold text-rose-800">
+                      The village map supports a maximum of ${MAX_QUESTIONS} questions.
+                    </p>
+                  ` : ''}
+
+                  <form onsubmit="handleSaveQuestionForm(event)" class="space-y-3">
+                    <div>
+                      <label class="block text-xs font-extrabold text-slate-700 uppercase mb-1">Question Text *</label>
+                      <textarea id="form-question" required rows="2" placeholder="e.g., Which planet is known as the Red Planet?"
+                        class="w-full rounded-xl border-2 border-amber-700 p-2.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-sky-500">${editingQ ? escapeHTML(editingQ.question) : ''}</textarea>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      <div>
+                        <label class="block text-xs font-extrabold text-blue-800 uppercase mb-1">Answer A *</label>
+                        <input id="form-a" type="text" required value="${editingQ ? escapeHTML(editingQ.answerA) : ''}" placeholder="Option A"
+                          class="w-full rounded-xl border-2 border-slate-300 p-2 text-sm font-bold"/>
+                      </div>
+                      <div>
+                        <label class="block text-xs font-extrabold text-green-800 uppercase mb-1">Answer B *</label>
+                        <input id="form-b" type="text" required value="${editingQ ? escapeHTML(editingQ.answerB) : ''}" placeholder="Option B"
+                          class="w-full rounded-xl border-2 border-slate-300 p-2 text-sm font-bold"/>
+                      </div>
+                      <div>
+                        <label class="block text-xs font-extrabold text-amber-800 uppercase mb-1">Answer C *</label>
+                        <input id="form-c" type="text" required value="${editingQ ? escapeHTML(editingQ.answerC) : ''}" placeholder="Option C"
+                          class="w-full rounded-xl border-2 border-slate-300 p-2 text-sm font-bold"/>
+                      </div>
+                      <div>
+                        <label class="block text-xs font-extrabold text-purple-800 uppercase mb-1">Answer D *</label>
+                        <input id="form-d" type="text" required value="${editingQ ? escapeHTML(editingQ.answerD) : ''}" placeholder="Option D"
+                          class="w-full rounded-xl border-2 border-slate-300 p-2 text-sm font-bold"/>
+                      </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2.5">
+                      <div>
+                        <label class="block text-xs font-extrabold text-slate-700 uppercase mb-1">Correct Answer *</label>
+                        <select id="form-correct" class="w-full rounded-xl border-2 border-emerald-700 bg-white p-2 text-sm font-extrabold text-emerald-900">
+                          ${['A', 'B', 'C', 'D'].map(letter => `
+                            <option value="${letter}" ${editingQ && editingQ.correctAnswer === letter ? 'selected' : ''}>Option ${letter}</option>
+                          `).join('')}
+                        </select>
+                      </div>
+                      <div>
+                        <label class="block text-xs font-extrabold text-slate-700 uppercase mb-1">Smurf Character</label>
+                        <select id="form-char" class="w-full rounded-xl border-2 border-sky-700 bg-white p-2 text-sm font-extrabold text-sky-900">
+                          ${SMURF_CHARACTERS.map(c => `
+                            <option value="${c.id}" ${editingQ && editingQ.character === c.id ? 'selected' : ''}>${c.name}</option>
+                          `).join('')}
+                        </select>
+                      </div>
+                    </div>
+
+                    <div class="pt-2 flex flex-wrap gap-2">
+                      <button type="submit" ${!editingQ && state.questions.length >= MAX_QUESTIONS ? 'disabled' : ''} class="btn-cartoon flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-cartoon text-base border-2 border-emerald-950 shadow">
+                        ${editingQ ? '💾 UPDATE QUESTION' : '✅ SAVE QUESTION'}
+                      </button>
+                      ${!editingQ ? `
+                        <button type="button" onclick="resetQuestionForm()" class="btn-cartoon py-2.5 px-3 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-cartoon text-sm border-2 border-slate-400">
+                          CLEAR
+                        </button>
+                      ` : ''}
+                    </div>
+                  </form>
+                </div>
+
+                <!-- Right List: Search & Reorder Questions -->
+                <div class="lg:col-span-7 flex flex-col">
+                  <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <input type="text" value="${escapeHTML(state.questionSearch)}" oninput="updateQuestionSearch(this.value)"
+                      placeholder="🔍 Search questions or answers..."
+                      class="flex-1 min-w-[200px] rounded-xl border-2 border-sky-400 px-3.5 py-2 text-sm font-bold"/>
+                    ${state.questions.length < 8 ? `
+                      <span class="px-3 py-1.5 rounded-xl bg-rose-100 text-rose-800 text-xs font-extrabold border border-rose-300">
+                        ⚠️ Fewer than 8 questions (${state.questions.length}/8)
+                      </span>
+                    ` : ''}
+                  </div>
+
+                  <div class="space-y-2.5 max-h-[520px] overflow-y-auto pr-1">
+                    ${filteredQuestions.length === 0 ? `
+                      <div class="p-8 text-center text-slate-500 font-bold bg-slate-50 rounded-2xl border-2 border-dashed border-slate-300">
+                        No questions match your search.
+                      </div>
+                    ` : filteredQuestions.map((q, idx) => {
+                      const charObj = SMURF_CHARACTERS.find(c => c.id === q.character) || SMURF_CHARACTERS[0];
+                      const realIdx = state.questions.findIndex(item => item.id === q.id);
+                      return `
+                        <div class="p-3.5 rounded-2xl bg-slate-50 hover:bg-sky-50 border-2 border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                          <div class="flex-1">
+                            <div class="flex items-center gap-2 mb-1">
+                              <span class="px-2 py-0.5 rounded-md bg-sky-700 text-white font-cartoon text-xs">#${realIdx + 1}</span>
+                              <span class="px-2 py-0.5 rounded-md bg-amber-200 text-amber-950 font-bold text-xs">${escapeHTML(charObj.name)}</span>
+                              <span class="px-2 py-0.5 rounded-md bg-emerald-200 text-emerald-950 font-extrabold text-xs">Answer: ${q.correctAnswer}</span>
+                            </div>
+                            <p class="font-bold text-slate-900 text-sm sm:text-base">${escapeHTML(q.question)}</p>
+                            <div class="grid grid-cols-2 gap-x-3 gap-y-0.5 mt-1 text-xs text-slate-600 font-semibold">
+                              <span class="${q.correctAnswer === 'A' ? 'text-emerald-700 font-extrabold' : ''}">A: ${escapeHTML(q.answerA)}</span>
+                              <span class="${q.correctAnswer === 'B' ? 'text-emerald-700 font-extrabold' : ''}">B: ${escapeHTML(q.answerB)}</span>
+                              <span class="${q.correctAnswer === 'C' ? 'text-emerald-700 font-extrabold' : ''}">C: ${escapeHTML(q.answerC)}</span>
+                              <span class="${q.correctAnswer === 'D' ? 'text-emerald-700 font-extrabold' : ''}">D: ${escapeHTML(q.answerD)}</span>
+                            </div>
+                          </div>
+
+                          <!-- Reorder, Edit & Delete Controls -->
+                          <div class="flex sm:flex-col items-center gap-1.5 shrink-0">
+                            <div class="flex gap-1">
+                              <button onclick="moveQuestion(${realIdx}, -1)" ${realIdx === 0 ? 'disabled' : ''} title="Move Up" class="px-2 py-1 rounded bg-white border border-slate-300 text-xs font-bold disabled:opacity-40">▲</button>
+                              <button onclick="moveQuestion(${realIdx}, 1)" ${realIdx === state.questions.length - 1 ? 'disabled' : ''} title="Move Down" class="px-2 py-1 rounded bg-white border border-slate-300 text-xs font-bold disabled:opacity-40">▼</button>
+                            </div>
+                            <div class="flex gap-1">
+                              <button onclick="startEditQuestion('${q.id}')" class="px-2.5 py-1 rounded-lg bg-amber-300 hover:bg-amber-400 text-amber-950 font-extrabold text-xs">Edit</button>
+                              <button onclick="confirmDeleteQuestion('${q.id}')" class="px-2.5 py-1 rounded-lg bg-rose-500 hover:bg-rose-600 text-white font-extrabold text-xs">Delete</button>
+                            </div>
+                          </div>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+              </div>
+            ` : ''}
+
+            <!-- TAB 2: BULK QUESTION IMPORT & EXPORT -->
+            ${state.settingsTab === 'import' ? `
+              <div class="p-4 sm:p-6 space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <!-- Upload File Card -->
+                  <div class="bg-sky-50 rounded-2xl p-5 border-3 border-sky-400">
+                    <h3 class="font-cartoon text-xl text-sky-950 mb-2">📤 UPLOAD QUESTIONS FILE</h3>
+                    <p class="text-sm text-slate-700 font-semibold mb-4">
+                      Supports <strong>.CSV</strong>, <strong>.XLSX (Excel)</strong>, and <strong>.JSON</strong> files. Required columns:
+                      <code class="block mt-1 p-2 bg-white rounded-lg text-xs border border-sky-200 text-sky-900">question, answerA, answerB, answerC, answerD, correctAnswer, character</code>
+                    </p>
+                    <input type="file" accept=".csv,.xlsx,.xls,.json" onchange="handleFileUpload(event)"
+                      class="block w-full text-sm text-slate-700 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:font-cartoon file:bg-sky-600 file:text-white hover:file:bg-sky-500 cursor-pointer"/>
+                  </div>
+
+                  <!-- Templates & Backup Export Card -->
+                  <div class="bg-amber-50 rounded-2xl p-5 border-3 border-amber-400 flex flex-col justify-between">
+                    <div>
+                      <h3 class="font-cartoon text-xl text-amber-950 mb-2">📦 TEMPLATES & BACKUP</h3>
+                      <p class="text-sm text-slate-700 font-semibold mb-4">
+                        Download a sample CSV template to prepare questions offline, or export your current question bank.
+                      </p>
+                    </div>
+                    <div class="flex flex-wrap gap-2.5">
+                      <button onclick="downloadSampleCSV()" class="btn-cartoon px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-amber-950 font-cartoon text-sm border-2 border-amber-900">
+                        📄 SAMPLE CSV TEMPLATE
+                      </button>
+                      <button onclick="exportQuestionsJSON()" class="btn-cartoon px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-cartoon text-sm border-2 border-emerald-950">
+                        💾 EXPORT QUESTIONS (JSON)
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Import Validation Preview Panel -->
+                ${state.importPreview ? `
+                  <div class="bg-white rounded-2xl p-5 border-4 border-sky-700 shadow-lg">
+                    <h4 class="font-cartoon text-xl text-sky-950 mb-3">📊 IMPORT VALIDATION REPORT</h4>
+                    <div class="grid grid-cols-3 gap-3 mb-4 text-center">
+                      <div class="p-3 rounded-xl bg-slate-100 border border-slate-300">
+                        <div class="text-xs font-extrabold text-slate-500 uppercase">Total Detected</div>
+                        <div class="font-cartoon text-2xl text-slate-900">${state.importPreview.total}</div>
+                      </div>
+                      <div class="p-3 rounded-xl bg-emerald-100 border border-emerald-300">
+                        <div class="text-xs font-extrabold text-emerald-700 uppercase">Valid Questions</div>
+                        <div class="font-cartoon text-2xl text-emerald-900">${state.importPreview.valid.length}</div>
+                      </div>
+                      <div class="p-3 rounded-xl bg-rose-100 border border-rose-300">
+                        <div class="text-xs font-extrabold text-rose-700 uppercase">Invalid Rows</div>
+                        <div class="font-cartoon text-2xl text-rose-900">${state.importPreview.errors.length}</div>
+                      </div>
+                    </div>
+
+                    ${state.importPreview.errors.length > 0 ? `
+                      <div class="mb-4 p-3 rounded-xl bg-rose-50 border-2 border-rose-300 max-h-36 overflow-y-auto">
+                        <div class="text-xs font-extrabold text-rose-800 uppercase mb-1">⚠️ Validation Errors (Will Not Be Silently Discarded):</div>
+                        <ul class="list-disc pl-5 text-xs text-rose-700 font-bold space-y-1">
+                          ${state.importPreview.errors.map(err => `<li>${escapeHTML(err)}</li>`).join('')}
+                        </ul>
+                      </div>
+                    ` : ''}
+
+                    ${state.importPreview.valid.length > 0 ? `
+                      <div class="mb-4 max-h-48 overflow-y-auto border rounded-xl p-2 bg-slate-50 space-y-1.5">
+                        ${state.importPreview.valid.map((v, i) => `
+                          <div class="text-xs p-2 bg-white rounded border flex justify-between items-center">
+                            <span class="font-bold text-slate-800">${i + 1}. ${escapeHTML(v.question)}</span>
+                            <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-extrabold">Ans: ${v.correctAnswer}</span>
+                          </div>
+                        `).join('')}
+                      </div>
+                      <div class="flex flex-wrap gap-3">
+                        <button onclick="confirmImportQuestions('append')" ${importAppendExceedsLimit ? 'disabled' : ''} class="btn-cartoon px-5 py-2.5 rounded-xl bg-emerald-600 text-white font-cartoon text-sm border-2 border-emerald-950">
+                          ➕ APPEND ${state.importPreview.valid.length} QUESTIONS
+                        </button>
+                        <button onclick="confirmImportQuestions('replace')" ${state.importPreview.valid.length > MAX_QUESTIONS ? 'disabled' : ''} class="btn-cartoon px-5 py-2.5 rounded-xl bg-blue-600 text-white font-cartoon text-sm border-2 border-blue-950">
+                          🔄 REPLACE ALL WITH ${state.importPreview.valid.length} QUESTIONS
+                        </button>
+                        <button onclick="cancelImportPreview()" class="btn-cartoon px-4 py-2.5 rounded-xl bg-slate-200 text-slate-800 font-cartoon text-sm">
+                          CANCEL
+                        </button>
+                      </div>
+                    ` : ''}
+                  </div>
+                ` : ''}
+              </div>
+            ` : ''}
+
+            <!-- TAB 3: GAME CONFIGURATION -->
+            ${state.settingsTab === 'config' ? `
+              <div class="p-4 sm:p-6 space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <!-- Teams & Rules -->
+                  <div class="bg-slate-50 p-5 rounded-2xl border-2 border-slate-200 space-y-4">
+                    <h3 class="font-cartoon text-xl text-sky-950">🏆 TEAMS & MATCH RULES</h3>
+                    <div class="grid grid-cols-2 gap-3">
+                      <div>
+                        <label class="block text-xs font-extrabold text-blue-800 uppercase mb-1">Team 1 Name</label>
+                        <input type="text" value="${escapeHTML(state.config.team1Name)}" onchange="updateConfig('team1Name', this.value || 'TEAM 1')"
+                          class="w-full rounded-xl border-2 border-blue-300 p-2 text-sm font-bold"/>
+                      </div>
+                      <div>
+                        <label class="block text-xs font-extrabold text-purple-800 uppercase mb-1">Team 2 Name</label>
+                        <input type="text" value="${escapeHTML(state.config.team2Name)}" onchange="updateConfig('team2Name', this.value || 'TEAM 2')"
+                          class="w-full rounded-xl border-2 border-purple-300 p-2 text-sm font-bold"/>
+                      </div>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-3">
+                      <div>
+                        <label class="block text-xs font-extrabold text-slate-700 uppercase mb-1">Questions / Game</label>
+                        <input type="number" min="1" max="${MAX_QUESTIONS}" value="${state.config.totalQuestions}" onchange="updateConfig('totalQuestions', Math.min(${MAX_QUESTIONS}, Math.max(1, parseInt(this.value) || 8)))"
+                          class="w-full rounded-xl border-2 border-slate-300 p-2 text-sm font-bold"/>
+                      </div>
+                      <div>
+                        <label class="block text-xs font-extrabold text-slate-700 uppercase mb-1">Starting Score</label>
+                        <input type="number" min="0" max="100" value="${state.config.initialScore}" onchange="updateConfig('initialScore', Math.max(0, parseInt(this.value) || 5))"
+                          class="w-full rounded-xl border-2 border-slate-300 p-2 text-sm font-bold"/>
+                      </div>
+                      <div>
+                        <label class="block text-xs font-extrabold text-slate-700 uppercase mb-1">Max Wrong Tries</label>
+                        <input type="number" min="1" max="6" value="${state.config.maxAttempts}" onchange="updateConfig('maxAttempts', Math.max(1, parseInt(this.value) || 3))"
+                          class="w-full rounded-xl border-2 border-slate-300 p-2 text-sm font-bold"/>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Audio, Animation & Wheel Customization -->
+                  <div class="bg-slate-50 p-5 rounded-2xl border-2 border-slate-200 space-y-4">
+                    <h3 class="font-cartoon text-xl text-sky-950">🎵 AUDIO & VISUAL EFFECTS</h3>
+                    <div class="flex flex-wrap gap-3">
+                      <label class="flex items-center gap-2 bg-white px-4 py-2.5 rounded-xl border-2 border-slate-300 cursor-pointer font-bold text-sm">
+                        <input type="checkbox" ${state.config.sfxEnabled ? 'checked' : ''} onchange="updateConfig('sfxEnabled', this.checked)" class="w-4 h-4 accent-sky-600"/>
+                        Sound Effects
+                      </label>
+                      <label class="flex items-center gap-2 bg-white px-4 py-2.5 rounded-xl border-2 border-slate-300 cursor-pointer font-bold text-sm">
+                        <input type="checkbox" ${state.config.bgmEnabled ? 'checked' : ''} onchange="updateConfig('bgmEnabled', this.checked)" class="w-4 h-4 accent-sky-600"/>
+                        Background Music
+                      </label>
+                      <label class="flex items-center gap-2 bg-white px-4 py-2.5 rounded-xl border-2 border-slate-300 cursor-pointer font-bold text-sm">
+                        <input type="checkbox" ${state.config.animationsEnabled ? 'checked' : ''} onchange="updateConfig('animationsEnabled', this.checked)" class="w-4 h-4 accent-sky-600"/>
+                        2D Animations
+                      </label>
+                    </div>
+
+                    <div>
+                      <label class="block text-xs font-extrabold text-slate-700 uppercase mb-1">Master Audio Volume (${Math.round(sound.volume * 100)}%)</label>
+                      <input type="range" min="0" max="1" step="0.05" value="${sound.volume}" oninput="updateVolume(this.value)" class="w-full accent-sky-600"/>
+                    </div>
+
+                    <div class="pt-2 border-t border-slate-200 flex justify-between items-center">
+                      <span class="text-xs font-bold text-slate-500">Restore factory defaults & sample questions:</span>
+                      <button onclick="confirmResetSettings()" class="btn-cartoon px-4 py-2 rounded-xl bg-rose-600 text-white font-cartoon text-xs border-2 border-rose-950">
+                        ⚠️ RESET SETTINGS
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <section class="mt-6 bg-violet-50 p-5 rounded-2xl border-2 border-violet-200 space-y-4">
+                <div>
+                  <h3 class="font-cartoon text-xl text-violet-950">🎡 SPIN WHEEL VALUES</h3>
+                  <p class="text-sm font-bold text-slate-600 mt-1">Correct answers spin for one of three point gains or a multiplier. Wrong answers spin for a point loss or divisor.</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div class="rounded-2xl border-2 border-emerald-200 bg-emerald-50 p-4">
+                    <h4 class="mb-3 font-cartoon text-lg text-emerald-950">CORRECT ANSWER REWARDS</h4>
+                    <div class="grid grid-cols-2 gap-3">
+                      ${wheelValueFields.slice(0, 4).map(([key, label], index) => `
+                        <label class="block rounded-xl border border-emerald-200 bg-white p-3 text-xs font-extrabold text-emerald-900">
+                          ${label} ${index < 3 ? `+${state.config.wheelValues[key]}` : `×${state.config.wheelValues[key]}`}
+                          <input type="number" min="1" max="100" step="1" value="${state.config.wheelValues[key]}"
+                            onchange="updateWheelValue('${key}', this.value)"
+                            class="mt-1 w-full rounded-lg border-2 border-emerald-200 p-2 text-sm font-bold"/>
+                        </label>
+                      `).join('')}
+                    </div>
+                  </div>
+                  <div class="rounded-2xl border-2 border-rose-200 bg-rose-50 p-4">
+                    <h4 class="mb-3 font-cartoon text-lg text-rose-950">WRONG ANSWER PENALTIES</h4>
+                    <div class="grid grid-cols-2 gap-3">
+                      ${wheelValueFields.slice(4).map(([key, label], index) => `
+                        <label class="block rounded-xl border border-rose-200 bg-white p-3 text-xs font-extrabold text-rose-900">
+                          ${label} ${index < 3 ? `−${state.config.wheelValues[key]}` : `÷${state.config.wheelValues[key]}`}
+                          <input type="number" min="1" max="100" step="1" value="${state.config.wheelValues[key]}"
+                            onchange="updateWheelValue('${key}', this.value)"
+                            class="mt-1 w-full rounded-lg border-2 border-rose-200 p-2 text-sm font-bold"/>
+                        </label>
+                      `).join('')}
+                    </div>
+                  </div>
+                </div>
+              </section>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    // CUSTOM DIALOG MODAL (Replaces window.alert / window.confirm)
+    function renderModal() {
+      if (!state.modal) return '';
+      return `
+        <div class="fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-4">
+          <div class="bg-white rounded-3xl p-6 max-w-md w-full border-4 border-sky-900 shadow-2xl text-center">
+            <h3 class="font-cartoon text-2xl text-sky-950 mb-2">${escapeHTML(state.modal.title)}</h3>
+            <p class="text-sm sm:text-base text-slate-700 font-bold mb-6">${escapeHTML(state.modal.message)}</p>
+            <div class="flex justify-center gap-3">
+              ${state.modal.type === 'confirm' ? `
+                <button onclick="executeModalConfirm()" class="btn-cartoon px-6 py-2.5 rounded-xl bg-rose-600 text-white font-cartoon text-base border-2 border-rose-950">
+                  YES, PROCEED
+                </button>
+                <button onclick="closeModal()" class="btn-cartoon px-6 py-2.5 rounded-xl bg-slate-200 text-slate-800 font-cartoon text-base border-2 border-slate-400">
+                  CANCEL
+                </button>
+              ` : `
+                <button onclick="closeModal()" class="btn-cartoon px-8 py-2.5 rounded-xl bg-sky-600 text-white font-cartoon text-base border-2 border-sky-950">
+                  OK
+                </button>
+              `}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * ============================================================================
+     * 7. CORE GAMEPLAY MECHANICS & TURN LOGIC
+     * ============================================================================
+     */
+
+    function escapeHTML(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getActiveRewardsList(mode = 'reward') {
+      const values = state.config.wheelValues;
+      if (mode === 'penalty') {
+        return [
+          { id: 'subtract1', operation: 'subtract', amount: values.subtract1, color: '#e11d48', shortLabel: `−${values.subtract1}` },
+          { id: 'subtract2', operation: 'subtract', amount: values.subtract2, color: '#be123c', shortLabel: `−${values.subtract2}` },
+          { id: 'subtract3', operation: 'subtract', amount: values.subtract3, color: '#9f1239', shortLabel: `−${values.subtract3}` },
+          { id: 'divide', operation: 'divide', amount: values.divide, color: '#7c3aed', shortLabel: `÷${values.divide}` }
+        ].map(reward => ({
+          ...reward,
+          label: reward.operation === 'divide' ? `DIVIDE BY ${reward.amount}` : `LOSE ${reward.amount} ${reward.amount === 1 ? 'POINT' : 'POINTS'}`,
+          desc: reward.operation === 'divide'
+            ? `Divide your team's score by ${reward.amount}.`
+            : `Subtract ${reward.amount} ${reward.amount === 1 ? 'point' : 'points'} from your team's score.`
+        }));
+      }
+
+      return [
+        { id: 'add1', operation: 'add', amount: values.add1, color: '#059669', shortLabel: `+${values.add1}` },
+        { id: 'add2', operation: 'add', amount: values.add2, color: '#0d9488', shortLabel: `+${values.add2}` },
+        { id: 'add3', operation: 'add', amount: values.add3, color: '#16a34a', shortLabel: `+${values.add3}` },
+        { id: 'multiply', operation: 'multiply', amount: values.multiply, color: '#2563eb', shortLabel: `×${values.multiply}` }
+      ].map(reward => ({
+        ...reward,
+        label: reward.operation === 'multiply'
+          ? `MULTIPLY BY ${reward.amount}`
+          : `ADD ${reward.amount} ${reward.amount === 1 ? 'POINT' : 'POINTS'}`,
+        desc: reward.operation === 'multiply'
+          ? `Multiply your team's score by ${reward.amount}.`
+          : `Add ${reward.amount} ${reward.amount === 1 ? 'point' : 'points'} to your team's score.`
+      }));
+    }
+
+    function animateWheelSpin(discId, targetRotation, duration) {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          const disc = document.getElementById(discId);
+          if (!disc) return;
+          disc.style.setProperty('transition', `transform ${duration}ms cubic-bezier(0.15, 0.85, 0.22, 1)`, 'important');
+          disc.style.transform = `rotate(${targetRotation}deg)`;
+        });
+      });
+    }
+
+    // Fixed Question Schedule: Alternates starting team cleanly across all questions
+    function getScheduledTeamForQuestion(qIndex) {
+      const otherTeam = state.startingTeam === 1 ? 2 : 1;
+      return qIndex % 2 === 0 ? state.startingTeam : otherTeam;
+    }
+
+    function startNewAdventure() {
+      sound.playSelectChar();
+      sound.startBGM('menu');
+
+      if (state.questions.length === 0) {
+        showModal('No Questions Available', 'Please add at least one question in Settings before starting the adventure.');
+        return;
+      }
+
+      if (state.questions.length < state.config.totalQuestions) {
+        showModal(
+          'Fewer Questions Available',
+          `You configured ${state.config.totalQuestions} questions per game, but currently have ${state.questions.length}. The game will play with ${state.questions.length} question(s).`,
+          'confirm',
+          () => initializeMatchState()
+        );
+        return;
+      }
+
+      initializeMatchState();
+    }
+
+    function initializeMatchState() {
+      state.questions = ensureQuestionMapPoints(state.questions);
+      savePersistentData();
+      const count = Math.min(MAX_QUESTIONS, state.config.totalQuestions, state.questions.length);
+      state.gameQuestions = state.questions.slice(0, count);
+      state.team1Score = state.config.initialScore;
+      state.team2Score = state.config.initialScore;
+      state.scoreDelta = { team1: null, team2: null };
+      state.questionIndex = 0;
+      state.completedQuestionIds = [];
+      state.selectedQuestionId = null;
+      state.wrongAttemptsForCurrent = 0;
+      state.disabledOptions = [];
+      state.teamWheelResult = null;
+      state.teamWheelSpinning = false;
+      state.screen = 'TEAM_ROULETTE';
+      render();
+    }
+
+    // Spin First-Turn Roulette (2 Equal Sections: Left = Team 1, Right = Team 2)
+    function spinTeamWheel() {
+      if (state.teamWheelSpinning) return;
+      sound.playClick();
+      state.teamWheelSpinning = true;
+      state.teamWheelResult = null;
+
+      // Fair 50/50 random pick
+      const chosenTeam = Math.random() < 0.5 ? 1 : 2;
+      // Top pointer is at 0deg.
+      // The left half lands under the pointer at small rotation angles.
+      const targetOffset = chosenTeam === 1
+        ? (25 + Math.floor(Math.random() * 130))
+        : (205 + Math.floor(Math.random() * 130));
+
+      const extraSpins = 6 * 360;
+      const currentMod = state.teamWheelRotation % 360;
+      state.teamWheelStartRotation = state.teamWheelRotation;
+      state.teamWheelRotation += extraSpins + (360 - currentMod) + targetOffset;
+      render();
+      animateWheelSpin('team-wheel-disc', state.teamWheelRotation, 4200);
+
+      // Ticking audio effect during spin
+      let ticks = 0;
+      const tickTimer = setInterval(() => {
+        ticks++;
+        sound.playTick();
+        if (ticks >= 22) clearInterval(tickTimer);
+      }, 175);
+
+      setTimeout(() => {
+        clearInterval(tickTimer);
+        state.teamWheelSpinning = false;
+        state.teamWheelResult = chosenTeam;
+        state.startingTeam = chosenTeam;
+        state.answeringTeam = chosenTeam;
+        sound.playWheelStop();
+        if (typeof confetti === 'function') {
+          confetti({ particleCount: 70, spread: 60, origin: { y: 0.6 } });
+        }
+        render();
+      }, 4250);
+    }
+
+    function enterVillageSelection() {
+      sound.playClick();
+      state.answeringTeam = getScheduledTeamForQuestion(state.questionIndex);
+      state.screen = 'VILLAGE_SELECTION';
+      render();
+    }
+
+    function selectVillageQuestion(questionId) {
+      if (state.completedQuestionIds.includes(questionId)) return;
+      sound.playSelectChar();
+      state.selectedQuestionId = questionId;
+      state.wrongAttemptsForCurrent = 0;
+      state.disabledOptions = [];
+      state.answeringTeam = getScheduledTeamForQuestion(state.questionIndex);
+      state.screen = 'QUESTION';
+      render();
+    }
+
+    function submitAnswer(optionKey) {
+      if (state.screen !== 'QUESTION') return;
+      const q = state.gameQuestions.find(item => item.id === state.selectedQuestionId);
+      if (!q) return;
+
+      if (optionKey === q.correctAnswer) {
+        // CORRECT ANSWER!
+        sound.duckBGM(true);
+        sound.playCorrect();
+        if (typeof confetti === 'function') {
+          confetti({ particleCount: 80, spread: 70, origin: { y: 0.6 } });
+        }
+        openRewardWheel();
+      } else {
+        // INCORRECT ANSWER!
+        state.wrongAttemptsForCurrent += 1;
+        if (!state.disabledOptions.includes(optionKey)) {
+          state.disabledOptions.push(optionKey);
+        }
+
+        sound.duckBGM(true);
+        sound.playIncorrect();
+        setTimeout(() => sound.playGargamel(), 250);
+        startPenaltyWheel();
+      }
+    }
+
+    function transferTurnAfterPenalty() {
+      sound.playClick();
+      sound.duckBGM(false);
+      // Switch answering team so no team answers twice consecutively without opponent trying
+      state.answeringTeam = state.answeringTeam === 1 ? 2 : 1;
+      state.screen = 'QUESTION';
+      render();
+    }
+
+    function proceedAfterFailedQuestion() {
+      sound.playClick();
+      sound.duckBGM(false);
+      markQuestionCompleteAndAdvance();
+    }
+
+    function openRewardWheel() {
+      state.rewardWheelResult = null;
+      state.rewardWheelMode = 'reward';
+      state.rewardWheelSpinning = false;
+      state.screen = 'REWARD_WHEEL';
+      render();
+      spinRewardWheel();
+    }
+
+    function startPenaltyWheel() {
+      state.rewardWheelResult = null;
+      state.rewardWheelMode = 'penalty';
+      state.rewardWheelSpinning = false;
+      state.screen = 'REWARD_WHEEL';
+      render();
+      spinRewardWheel();
+    }
+
+    // Spin the four-outcome reward or penalty wheel.
+    function spinRewardWheel() {
+      if (state.rewardWheelSpinning) return;
+      sound.playClick();
+      state.rewardWheelSpinning = true;
+      state.rewardWheelResult = null;
+
+      const rewards = getActiveRewardsList(state.rewardWheelMode);
+      const chosenIdx = Math.floor(Math.random() * rewards.length);
+      const sliceAngle = 360 / rewards.length;
+      const sliceCenter = chosenIdx * sliceAngle + sliceAngle / 2;
+      const jitter = (Math.random() - 0.5) * sliceAngle * 0.55;
+      const targetAngle = (360 - sliceCenter + jitter + 360) % 360;
+
+      const extraSpins = 7 * 360;
+      const currentMod = state.rewardWheelRotation % 360;
+      state.rewardWheelStartRotation = state.rewardWheelRotation;
+      state.rewardWheelRotation += extraSpins + (360 - currentMod) + targetAngle;
+      render();
+      animateWheelSpin('reward-wheel-disc', state.rewardWheelRotation, 4600);
+
+      let ticks = 0;
+      const tickTimer = setInterval(() => {
+        ticks++;
+        sound.playTick();
+        if (ticks >= 25) clearInterval(tickTimer);
+      }, 170);
+
+      setTimeout(() => {
+        clearInterval(tickTimer);
+        state.rewardWheelSpinning = false;
+        const reward = rewards[chosenIdx];
+        state.rewardWheelResult = reward;
+        sound.playRewardAnnouncement();
+        applyLuckyReward(reward);
+        render();
+      }, 4650);
+    }
+
+    function applyLuckyReward(reward) {
+      const active = state.answeringTeam;
+      const prev1 = state.team1Score;
+      const prev2 = state.team2Score;
+
+      const currentScore = active === 1 ? state.team1Score : state.team2Score;
+      let updatedScore = currentScore;
+
+      switch (reward.operation) {
+        case 'add':
+          updatedScore = currentScore + reward.amount;
+          sound.playScoreUp();
+          break;
+        case 'subtract':
+          updatedScore = Math.max(0, currentScore - reward.amount);
+          sound.playScoreDown();
+          break;
+        case 'divide':
+          updatedScore = Math.max(0, Number((currentScore / reward.amount).toFixed(2)));
+          sound.playScoreDown();
+          break;
+        case 'multiply':
+          updatedScore = Number((currentScore * reward.amount).toFixed(2));
+          sound.playScoreUp();
+          break;
+      }
+
+      if (active === 1) state.team1Score = updatedScore;
+      else state.team2Score = updatedScore;
+
+      const d1 = Number((state.team1Score - prev1).toFixed(2));
+      const d2 = Number((state.team2Score - prev2).toFixed(2));
+      state.scoreDelta = {
+        team1: d1 !== 0 ? (d1 > 0 ? `+${d1}` : `${d1}`) : null,
+        team2: d2 !== 0 ? (d2 > 0 ? `+${d2}` : `${d2}`) : null
+      };
+
+      setTimeout(() => {
+        state.scoreDelta = { team1: null, team2: null };
+        render();
+      }, 3000);
+    }
+
+    function continueAfterReward() {
+      if (state.rewardWheelMode === 'penalty') {
+        state.rewardWheelMode = 'reward';
+        if (state.wrongAttemptsForCurrent >= state.config.maxAttempts) {
+          sound.playClick();
+          sound.duckBGM(false);
+          state.screen = 'FAILED_QUESTION';
+          render();
+        } else {
+          transferTurnAfterPenalty();
+        }
+        return;
+      }
+      sound.playClick();
+      sound.duckBGM(false);
+      markQuestionCompleteAndAdvance();
+    }
+
+    function markQuestionCompleteAndAdvance() {
+      if (state.selectedQuestionId && !state.completedQuestionIds.includes(state.selectedQuestionId)) {
+        state.completedQuestionIds.push(state.selectedQuestionId);
+      }
+      state.selectedQuestionId = null;
+      state.disabledOptions = [];
+      state.wrongAttemptsForCurrent = 0;
+      state.questionIndex += 1;
+
+      if (state.questionIndex >= state.gameQuestions.length) {
+        // All scheduled questions completed -> Champion Celebration!
+        state.screen = 'GAME_OVER';
+        sound.startBGM('victory');
+        if (typeof confetti === 'function') {
+          confetti({ particleCount: 150, spread: 100, origin: { y: 0.55 } });
+          setTimeout(() => confetti({ particleCount: 100, spread: 120, origin: { y: 0.4 } }), 700);
+        }
+      } else {
+        // Follow fixed alternating schedule for next question
+        state.answeringTeam = getScheduledTeamForQuestion(state.questionIndex);
+        state.screen = 'VILLAGE_SELECTION';
+      }
+      render();
+    }
+
+    function playAgain() {
+      sound.playClick();
+      initializeMatchState();
+    }
+
+    function returnToMainMenu() {
+      sound.playClick();
+      sound.stopBGM();
+      state.screen = 'MAIN_MENU';
+      render();
+    }
+
+    function confirmReturnHome() {
+      showModal('Return to Main Menu?', 'Current match progress will be reset. Do you want to return to the Main Menu?', 'confirm', () => {
+        returnToMainMenu();
+      });
+    }
+
+    function toggleQuickSound() {
+      const next = !state.config.sfxEnabled;
+      state.config.sfxEnabled = next;
+      state.config.bgmEnabled = next;
+      sound.setSettings({ sfxEnabled: next, bgmEnabled: next });
+      if (next && state.screen !== 'MAIN_MENU' && state.screen !== 'SETTINGS') {
+        sound.startBGM(state.screen === 'GAME_OVER' ? 'victory' : 'menu');
+      }
+      savePersistentData();
+      render();
+    }
+
+    /**
+     * ============================================================================
+     * 8. SETTINGS & BULK IMPORT / EXPORT HANDLERS
+     * ============================================================================
+     */
+    function openSettings() {
+      sound.playClick();
+      state.screen = 'SETTINGS';
+      state.editingQuestionId = null;
+      state.importPreview = null;
+      render();
+    }
+
+    function switchSettingsTab(tab) {
+      sound.playClick();
+      state.settingsTab = tab;
+      render();
+    }
+
+    function updateQuestionSearch(val) {
+      state.questionSearch = val;
+      render();
+    }
+
+    function handleSaveQuestionForm(e) {
+      e.preventDefault();
+      if (!state.editingQuestionId && state.questions.length >= MAX_QUESTIONS) {
+        showModal('Question Limit Reached', `The village map supports a maximum of ${MAX_QUESTIONS} questions.`);
+        return;
+      }
+      const question = document.getElementById('form-question').value.trim();
+      const answerA = document.getElementById('form-a').value.trim();
+      const answerB = document.getElementById('form-b').value.trim();
+      const answerC = document.getElementById('form-c').value.trim();
+      const answerD = document.getElementById('form-d').value.trim();
+      const correctAnswer = document.getElementById('form-correct').value;
+      const character = document.getElementById('form-char').value;
+
+      if (!question || !answerA || !answerB || !answerC || !answerD || !['A', 'B', 'C', 'D'].includes(correctAnswer)) {
+        showModal('Invalid Question', 'Please fill out the question text, all four answer options (A, B, C, D), and select a valid correct answer.');
+        return;
+      }
+
+      if (state.editingQuestionId) {
+        const idx = state.questions.findIndex(q => q.id === state.editingQuestionId);
+        if (idx !== -1) {
+          state.questions[idx] = { ...state.questions[idx], question, answerA, answerB, answerC, answerD, correctAnswer, character };
+        }
+        state.editingQuestionId = null;
+        sound.playScoreUp();
+      } else {
+        const previousQuestionCount = state.questions.length;
+        const newQuestion = {
+          id: 'q_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          question,
+          answerA,
+          answerB,
+          answerC,
+          answerD,
+          correctAnswer,
+          character
+        };
+        state.questions = ensureQuestionMapPoints([...state.questions, {
+          ...newQuestion,
+          mapPoint: getRandomUnusedMapPoint(state.questions)
+        }]);
+        syncQuestionCountToBank(previousQuestionCount);
+        sound.playScoreUp();
+      }
+
+      savePersistentData();
+      render();
+    }
+
+    function resetQuestionForm() {
+      state.editingQuestionId = null;
+      render();
+    }
+
+    function startEditQuestion(id) {
+      sound.playClick();
+      state.editingQuestionId = id;
+      render();
+    }
+
+    function cancelEditQuestion() {
+      sound.playClick();
+      state.editingQuestionId = null;
+      render();
+    }
+
+    function confirmDeleteQuestion(id) {
+      showModal('Delete Question?', 'Are you sure you want to permanently remove this question?', 'confirm', () => {
+        const previousQuestionCount = state.questions.length;
+        state.questions = state.questions.filter(q => q.id !== id);
+        syncQuestionCountToBank(previousQuestionCount);
+        if (state.editingQuestionId === id) state.editingQuestionId = null;
+        savePersistentData();
+        sound.playScoreDown();
+        render();
+      });
+    }
+
+    function moveQuestion(index, direction) {
+      const target = index + direction;
+      if (target < 0 || target >= state.questions.length) return;
+      const temp = state.questions[index];
+      state.questions[index] = state.questions[target];
+      state.questions[target] = temp;
+      savePersistentData();
+      sound.playClick();
+      render();
+    }
+
+    function updateConfig(key, value) {
+      if (key === 'totalQuestions') {
+        value = Math.min(MAX_QUESTIONS, Math.max(1, Number(value) || 8));
+      }
+      state.config[key] = value;
+      sound.setSettings({
+        sfxEnabled: state.config.sfxEnabled,
+        bgmEnabled: state.config.bgmEnabled
+      });
+      savePersistentData();
+      render();
+    }
+
+    function updateWheelValue(valueId, value) {
+      if (!Object.prototype.hasOwnProperty.call(DEFAULT_WHEEL_VALUES, valueId)) return;
+      state.config.wheelValues[valueId] = Math.min(100, Math.max(1, parseInt(value, 10) || DEFAULT_WHEEL_VALUES[valueId]));
+      savePersistentData();
+      render();
+    }
+
+    function updateVolume(val) {
+      sound.setSettings({ volume: parseFloat(val) });
+      render();
+    }
+
+    function confirmResetSettings() {
+      showModal('Reset All Settings?', 'This will restore default questions, team names, and rules. Continue?', 'confirm', () => {
+        localStorage.removeItem(STORAGE_KEY);
+        const fresh = loadSavedData();
+        state.questions = fresh.questions;
+        state.config = fresh.config;
+        sound.setSettings({ sfxEnabled: true, bgmEnabled: true, volume: 0.5 });
+        sound.playScoreUp();
+        render();
+      });
+    }
+
+    function downloadSampleCSV() {
+      const rows = [
+        ['question', 'answerA', 'answerB', 'answerC', 'answerD', 'correctAnswer', 'character'],
+        ['What color is Papa Smurf\'s hat?', 'Blue', 'Red', 'Yellow', 'Green', 'B', 'papa'],
+        ['Which planet is closest to the Sun?', 'Mercury', 'Venus', 'Earth', 'Mars', 'A', 'brainy'],
+        ['How many legs does a spider have?', '6', '8', '10', '12', 'B', 'clumsy']
+      ];
+      const csvContent = rows.map(r => r.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(',')).join('\n');
+      triggerDownload(csvContent, 'smurfs_quiz_template.csv', 'text/csv;charset=utf-8;');
+    }
+
+    function exportQuestionsJSON() {
+      const jsonStr = JSON.stringify(state.questions, null, 2);
+      triggerDownload(jsonStr, 'smurfs_village_questions.json', 'application/json');
+    }
+
+    function triggerDownload(content, filename, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function handleFileUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const ext = file.name.split('.').pop().toLowerCase();
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          let rawRows = [];
+          if (ext === 'json') {
+            const parsed = JSON.parse(e.target.result);
+            if (!Array.isArray(parsed)) throw new Error('JSON root must be an array of question objects.');
+            rawRows = parsed;
+          } else if (typeof XLSX !== 'undefined') {
+            const workbook = XLSX.read(e.target.result, { type: 'binary' });
+            const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+            rawRows = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
+          } else {
+            throw new Error('Spreadsheet parser unavailable.');
+          }
+
+          validateImportedRows(rawRows);
+        } catch (err) {
+          showModal('Import Error', `Could not read file: ${err.message}`);
+        }
+      };
+
+      if (ext === 'json') reader.readAsText(file);
+      else reader.readAsBinaryString(file);
+    }
+
+    function validateImportedRows(rows) {
+      const valid = [];
+      const errors = [];
+      const charIds = SMURF_CHARACTERS.map(c => c.id);
+
+      rows.forEach((row, idx) => {
+        const rowNum = idx + 1;
+        if (valid.length >= MAX_QUESTIONS) {
+          errors.push(`Row ${rowNum}: The village map supports a maximum of ${MAX_QUESTIONS} imported questions.`);
+          return;
+        }
+        const question = String(row.question || row.Question || '').trim();
+        const answerA = String(row.answerA || row.AnswerA || row.A || '').trim();
+        const answerB = String(row.answerB || row.AnswerB || row.B || '').trim();
+        const answerC = String(row.answerC || row.AnswerC || row.C || '').trim();
+        const answerD = String(row.answerD || row.AnswerD || row.D || '').trim();
+        const correctRaw = String(row.correctAnswer || row.CorrectAnswer || row.correct || '').trim().toUpperCase();
+        const charRaw = String(row.character || row.Character || '').trim().toLowerCase();
+
+        if (!question) {
+          errors.push(`Row ${rowNum}: Missing question text.`);
+          return;
+        }
+        if (!answerA || !answerB || !answerC || !answerD) {
+          errors.push(`Row ${rowNum} ("${question.slice(0, 28)}..."): Must have all 4 answers (A, B, C, D).`);
+          return;
+        }
+        if (!['A', 'B', 'C', 'D'].includes(correctRaw)) {
+          errors.push(`Row ${rowNum} ("${question.slice(0, 28)}..."): Invalid correctAnswer "${correctRaw}" (must be A, B, C, or D).`);
+          return;
+        }
+
+        const matchedChar = charIds.includes(charRaw)
+          ? charRaw
+          : SMURF_CHARACTERS[valid.length % SMURF_CHARACTERS.length].id;
+
+        valid.push({
+          id: 'imp_' + Date.now() + '_' + idx,
+          question,
+          answerA,
+          answerB,
+          answerC,
+          answerD,
+          correctAnswer: correctRaw,
+          character: matchedChar
+        });
+      });
+
+      state.importPreview = {
+        total: rows.length,
+        valid,
+        errors
+      };
+      render();
+    }
+
+    function confirmImportQuestions(mode) {
+      if (!state.importPreview || state.importPreview.valid.length === 0) return;
+      if (mode === 'append' && state.questions.length + state.importPreview.valid.length > MAX_QUESTIONS) {
+        showModal('Question Limit Reached', `Appending these questions would exceed the ${MAX_QUESTIONS}-question map limit. Replace the question bank or remove some questions first.`);
+        return;
+      }
+      const previousQuestionCount = state.questions.length;
+      if (mode === 'replace') {
+        state.questions = ensureQuestionMapPoints([...state.importPreview.valid]);
+      } else {
+        state.questions = ensureQuestionMapPoints([...state.questions, ...state.importPreview.valid]);
+      }
+      syncQuestionCountToBank(previousQuestionCount);
+      state.importPreview = null;
+      savePersistentData();
+      sound.playScoreUp();
+      showModal('Import Complete', 'Your questions have been saved to the Smurf Village!');
+    }
+
+    function cancelImportPreview() {
+      state.importPreview = null;
+      render();
+    }
+
+    function executeModalConfirm() {
+      const fn = state.modal?.onConfirm;
+      state.modal = null;
+      if (typeof fn === 'function') fn();
+      else render();
+    }
+
+    /**
+     * ============================================================================
+     * 9. MAIN RENDER LOOP
+     * ============================================================================
+     */
+    function render() {
+      const app = document.getElementById('app');
+      if (!app) return;
+
+      if (!state.config.animationsEnabled) {
+        document.body.classList.add('anim-disabled');
+      } else {
+        document.body.classList.remove('anim-disabled');
+      }
+
+      let html = '';
+      switch (state.screen) {
+        case 'MAIN_MENU':
+          html = renderMainMenu();
+          break;
+        case 'TEAM_ROULETTE':
+          html = renderTeamRoulette();
+          break;
+        case 'VILLAGE_SELECTION':
+          html = renderVillageSelection();
+          break;
+        case 'QUESTION':
+        case 'FAILED_QUESTION':
+          html = renderQuizQuestion();
+          break;
+        case 'REWARD_WHEEL':
+          html = renderRewardWheel();
+          break;
+        case 'GAME_OVER':
+          html = renderGameOver();
+          break;
+        case 'SETTINGS':
+          html = renderSettingsPage();
+          break;
+        default:
+          html = renderMainMenu();
+      }
+
+      html += renderModal();
+      app.innerHTML = html;
+    }
+
+    // Boot application on load
+    window.addEventListener('DOMContentLoaded', () => {
+      render();
+    });
+  </script>
+</body>
+</html>
